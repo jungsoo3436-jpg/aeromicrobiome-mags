@@ -26,6 +26,10 @@
 ##   RQ3_closest_reference_habitat.tsv                Supplementary Table S1
 ##   SuppTable_marker_KO_verification.tsv             Supplementary Table S2
 ##   SuppTable_read_recruitment_and_composition.tsv   Table 1 values
+##   Robust_alternative_ratios_summary.tsv            Supplementary Table S4
+##   SuppTable_air_enriched_MAGs.tsv                  Supplementary Table S5
+##   Robust_category_models.tsv                       Supplementary Table S6
+##   Robust_*.tsv                                     robustness checks (Section 13)
 ##   00_QC_*, *.tsv                                   QC checks and every statistic
 ##                                                    behind every figure
 ##   sessionInfo.txt                                  R and package versions
@@ -315,17 +319,24 @@ f1_df <- bact %>%
          x = own_env_norm + PSEUDO, y = own_air_norm + PSEUDO)
 grp_cols <- c("Air-enriched" = COL_ENR, "Intermediate" = COL_INT, "Air-depleted" = COL_DEP)
 
-p1a <- ggplot(f1_df, aes(x = x, y = y, colour = air_group)) +
+SITE_SHAPES <- c(DF = 16, VL = 17, BB = 15)
+SITE_LABELS <- c(DF = "Dairy Farm", VL = "Vancouver Landfill", BB = "Burns Bog")
+f1_df <- f1_df %>% mutate(site = factor(site, levels = names(SITE_SHAPES)))
+p1a <- ggplot(f1_df, aes(x = x, y = y, colour = air_group, shape = site)) +
   geom_abline(slope = 1, intercept = 0, colour = "black", linewidth = 0.4) +
   geom_abline(slope = 1, intercept = c(-1, 1) * LFC_CUT * log10(2),
               linetype = "dashed", colour = "grey40", linewidth = 0.4) +
-  geom_point(size = 1.4, alpha = 0.8) +
+  geom_point(size = 1.8, alpha = 0.8) +
   scale_x_log10(labels = label_log()) + scale_y_log10(labels = label_log()) +
   scale_colour_manual(values = grp_cols, name = NULL) +
+  scale_shape_manual(values = SITE_SHAPES, labels = SITE_LABELS, name = NULL) +
+  guides(colour = guide_legend(order = 1, override.aes = list(size = 4)),
+         shape = guide_legend(order = 2, override.aes = list(size = 4))) +
   coord_equal() +
   labs(x = "Coverage in paired soil or water (per 100 M reads)",
        y = "Coverage in air (per 100 M reads)", title = "A") +
-  theme_classic(base_size = BASE_FONT) + theme(legend.position = "bottom")
+  theme_classic(base_size = BASE_FONT) + theme(legend.position = "bottom", legend.box = "vertical",
+                                               legend.margin = margin(0, 0, 0, 0))
 
 f1b_df <- f1_df %>% count(air_group)
 p1b <- ggplot(f1b_df, aes(x = air_group, y = n, fill = air_group)) +
@@ -709,8 +720,28 @@ cat(sprintf("\n=== Smallest detectable difference, n = %d vs %d (80%% power) ===
 print(summary(mde$detectable_up - mde$prev_dep))
 fwrite(mde, out("RQ2_detectable_effects.tsv"), sep = "\t")
 
+## ---- 4b. The same category models without the phylum term -------------------
+## rb_site (site as the only covariate) is panel 1 of Fig. 3: the comparison
+## before lineage and annotation depth are considered.
+glm_category <- function(df, rhs_extra, label) {
+  cat_counts %>% inner_join(df %>% filter(!is.na(grp)), by = "MAG_id") %>%
+    group_by(Trait_Category) %>%
+    group_modify(function(x, k) {
+      f <- as.formula(paste("cbind(k, m - k) ~ grp", rhs_extra))
+      fit <- tryCatch(suppressWarnings(glm(f, family = binomial, data = x)), error = function(e) NULL)
+      if (is.null(fit) || !"grpAir-enriched" %in% rownames(summary(fit)$coefficients))
+        return(tibble(est = NA_real_, se = NA_real_, p = NA_real_))
+      co <- summary(fit)$coefficients["grpAir-enriched", ]
+      tibble(est = co["Estimate"], se = co["Std. Error"], p = co["Pr(>|z|)"])
+    }) %>% ungroup() %>% mutate(model = label, padj = p.adjust(p, "BH")) %>% add_or()
+}
+rb_site  <- glm_category(mm_dat, "+ site", "site only")
+rb_nophy <- glm_category(mm_dat, "+ z_logKO + z_compl + site", "site, annotation depth, completeness")
+rb_full  <- mm_cat_grp %>% mutate(model = "site, annotation depth, completeness, phylum (primary)")
+
 ## ---- Fig. 3: category-level odds ratios ------------------------------------
 f3_or <- bind_rows(
+  rb_site %>% mutate(phylum = NA_character_, nophy = TRUE),
   mm_cat_grp %>% mutate(model = sprintf("All phyla, phylum random effect (%d vs %d)", n1, n2)),
   within_phy %>% mutate(model = sprintf("Within %s (%d vs %d)", phylum, n_enr, n_dep))
 ) %>%
@@ -723,10 +754,12 @@ f3_or <- f3_or %>% mutate(Trait = factor(Trait, levels = ord))
 ## in the panel titles, so no colour legend is needed. Filled points: BH < 0.05.
 ## A category with no estimate in a panel (complete separation) is marked "n.e.".
 f3_or <- f3_or %>%
-  mutate(panel = ifelse(is.na(phylum), sprintf("All phyla\n(%d vs %d)", n1, n2),
-                        sprintf("%s\n(%d vs %d)", phylum, n_enr, n_dep)))
-panel_lv <- c(sprintf("All phyla\n(%d vs %d)", n1, n2),
-              setdiff(unique(f3_or$panel), sprintf("All phyla\n(%d vs %d)", n1, n2)))
+  mutate(panel = case_when(!is.na(nophy) ~ sprintf("All phyla, site only\n(%d vs %d)", n1, n2),
+                           is.na(phylum) ~ sprintf("All phyla, full model\n(%d vs %d)", n1, n2),
+                           TRUE ~ sprintf("%s\n(%d vs %d)", phylum, n_enr, n_dep)))
+panel_lv <- c(sprintf("All phyla, site only\n(%d vs %d)", n1, n2), sprintf("All phyla, full model\n(%d vs %d)", n1, n2),
+              sprintf("%s\n(%d vs %d)", WITHIN_PHY, within_phy$n_enr[match(WITHIN_PHY, within_phy$phylum)],
+                      within_phy$n_dep[match(WITHIN_PHY, within_phy$phylum)]))
 f3_or <- f3_or %>% mutate(panel = factor(panel, levels = panel_lv))
 f3_ne <- expand_grid(panel = factor(panel_lv, levels = panel_lv), Trait = factor(ord, levels = ord)) %>%
   anti_join(f3_or %>% distinct(panel, Trait), by = c("panel", "Trait"))
@@ -749,7 +782,7 @@ p_f3or <- ggplot(f3_or, aes(x = OR, y = Trait)) +
         strip.background = element_blank(),
         panel.spacing = unit(1.2, "lines"),
         panel.grid.major.y = element_line(colour = "grey92"))
-pdf(out("Fig3_trait_odds_ratios.pdf"), width = 13, height = 6.5)
+pdf(out("Fig3_trait_odds_ratios.pdf"), width = 16, height = 6.5)
 print(p_f3or)
 dev.off()
 
@@ -976,6 +1009,11 @@ if (file.exists(F_TREE)) {
   tip_grp <- bact_all$air_group[match(tr$tip.label, bact_all$MAG_id)]
   tip_lfc <- bact_all$lfc_own[match(tr$tip.label, bact_all$MAG_id)]
   tip_ok  <- bact_all$assessable[match(tr$tip.label, bact_all$MAG_id)]
+  ## Site of origin of every MAG (outer ring). Colours differ from the phylum
+  ## sectors and from the log2 ratio ring.
+  tip_site  <- bact_all$site[match(tr$tip.label, bact_all$MAG_id)]
+  SITE_COLS <- c(DF = "#332288", VL = "#AA4499", BB = "#44AA99", MK = "#DDCC77", RM = "#BBBBBB")
+  SITE_NAMES <- c(DF = "Dairy Farm", VL = "Vancouver Landfill", BB = "Burns Bog", MK = "Minnekhada", RM = "Richmond Marsh")
   LFC_MAX  <- 4
   ring_pal <- colorRampPalette(c(COL_DEP, "white", COL_ENR))(101)
   ring_col <- ifelse(tip_ok, ring_pal[round((pmax(-LFC_MAX, pmin(LFC_MAX, tip_lfc)) + LFC_MAX) /
@@ -986,7 +1024,7 @@ if (file.exists(F_TREE)) {
   par(mar = c(0.5, 0.5, 0.5, 0.5))
   R <- max(node.depth.edgelength(tr))
   plot(tr, type = "fan", show.tip.label = FALSE, edge.width = 0.6, edge.color = "grey15",
-       x.lim = c(-2.05, 1.25) * R, y.lim = c(-1.5, 1.85) * R)
+       x.lim = c(-2.05, 1.25) * R, y.lim = c(-1.85, 1.85) * R)
   lp <- get("last_plot.phylo", envir = .PlotPhyloEnv)
   a_tip <- atan2(lp$yy[1:ntip], lp$xx[1:ntip])
   r0  <- max(sqrt(lp$xx[1:ntip]^2 + lp$yy[1:ntip]^2)) * 1.01
@@ -997,9 +1035,10 @@ if (file.exists(F_TREE)) {
   for (k in seq_len(ntip)) {
     if (tip_phy[k] != "Other") seg(0.30 * r0, r0, a_tip[k], adjustcolor(PHY_COLS[[tip_phy[k]]], alpha.f = 0.55))
     if (!is.na(ring_col[k])) seg(r0 * 1.02, r0 * 1.12, a_tip[k], ring_col[k])
+    seg(r0 * 1.135, r0 * 1.175, a_tip[k], SITE_COLS[[tip_site[k]]])   # outer ring: site of origin
   }
   e <- which(tip_grp == "Air-enriched")
-  points(r0 * 1.17 * cos(a_tip[e]), r0 * 1.17 * sin(a_tip[e]), pch = 21, bg = COL_ENR, col = "black", cex = 1.1)
+  points(r0 * 1.225 * cos(a_tip[e]), r0 * 1.225 * sin(a_tip[e]), pch = 21, bg = COL_ENR, col = "black", cex = 1.1)
   ## phylum legend (top left)
   ph_show <- setdiff(names(PHY_COLS), "Other")
   legend(x = -0.4 * R, y = 1.9 * R, xjust = 0.5, ncol = 2, legend = ph_show, fill = adjustcolor(PHY_COLS[ph_show], alpha.f = 0.55),
@@ -1012,6 +1051,9 @@ if (file.exists(F_TREE)) {
   text(kx + c(0, 0.5, 1) * kw, ky - 0.08 * R, c(-LFC_MAX, 0, LFC_MAX), cex = BASE_FONT / 13)
   points(kx + 0.03 * R, ky - 0.25 * R, pch = 21, bg = COL_ENR, col = "black", cex = 1.5)
   text(kx + 0.09 * R, ky - 0.25 * R, "Air-enriched MAG", adj = 0, cex = BASE_FONT / 12)
+  ## site legend (bottom right of the tree)
+  legend(x = 0.45 * R, y = -1.22 * R, legend = SITE_NAMES[names(SITE_COLS)], fill = SITE_COLS, border = "grey40",
+         bty = "n", cex = BASE_FONT / 13, title = "Site (outer ring)", title.adj = 0, xpd = NA)
 
   if (exists("hab_tab")) {
     hab_lv <- names(HAB_COLS)
@@ -1352,8 +1394,37 @@ if (file.exists(F_IDX)) {
     theme(axis.text = element_text(size = BASE_FONT, colour = "black"),
           axis.title = element_text(size = BASE_FONT * 1.05),
           legend.position = "top", legend.text = element_text(size = BASE_FONT))
-  pdf(out("FigS1_field_controls.pdf"), width = 7.5, height = 7.5)
-  print(p_ctrl)
+  ## Panel B: the same comparison as shares of MAG-mapped reads (composition),
+  ## which removes the difference in how many reads map to any MAG.
+  ## Panel C: share in the DF aerosol vs the median share in the other four
+  ## aerosol metagenomes (site specificity).
+  share <- idx %>% group_by(sample) %>% mutate(ppm = 1e6 * mapped_reads / sum(mapped_reads)) %>% ungroup() %>%
+    select(genome, sample, ppm) %>% pivot_wider(names_from = sample, values_from = ppm)
+  other_air_s1 <- setdiff(intersect(AIR_COLS, names(share)), "A_DF1")
+  s1b_df <- share %>% filter(genome %in% s1_df$genome) %>%
+    mutate(other_air = apply(across(all_of(other_air_s1)), 1, median)) %>%
+    left_join(bact %>% select(MAG_id, air_group), by = c("genome" = "MAG_id")) %>%
+    mutate(air_group = factor(air_group, levels = names(s1_cols))) %>%
+    arrange(air_group == "Air-enriched")
+  s1_theme <- theme_classic(base_size = BASE_FONT) +
+    theme(axis.text = element_text(size = BASE_FONT, colour = "black"),
+          axis.title = element_text(size = BASE_FONT * 1.05),
+          legend.position = "top", legend.text = element_text(size = BASE_FONT))
+  s1_panel <- function(d, xv, yv, xl, yl, ttl) {
+    ggplot(d, aes(x = .data[[xv]] + 1e-3, y = .data[[yv]] + 1e-3, fill = air_group)) +
+      geom_abline(slope = 1, intercept = 0, colour = "black", linewidth = 0.4) +
+      geom_point(shape = 21, size = 3, alpha = 0.8, colour = "black", stroke = 0.3) +
+      scale_x_log10(labels = label_log()) + scale_y_log10(labels = label_log()) +
+      scale_fill_manual(values = s1_cols, name = NULL) +
+      labs(x = xl, y = yl, title = ttl) + s1_theme
+  }
+  p_s1a <- s1_panel(s1_df, "AC_DF2", "A_DF1", "Field control (RPKM)", "Aerosol metagenome (RPKM)", "A")
+  p_s1b <- s1_panel(s1b_df, "AC_DF2", "A_DF1", "Field control (share of mapped reads, ppm)",
+                    "Aerosol metagenome (share of mapped reads, ppm)", "B")
+  p_s1c <- s1_panel(s1b_df, "other_air", "A_DF1", "Other four aerosol metagenomes (median share, ppm)",
+                    "Dairy Farm aerosol metagenome (share, ppm)", "C")
+  pdf(out("FigS1_field_controls.pdf"), width = 20, height = 7.5)
+  print(p_s1a + p_s1b + p_s1c + plot_layout(guides = "collect") & theme(legend.position = "top"))
   dev.off()
 }
 
@@ -1410,6 +1481,255 @@ p_nov <- ggplot(nov_bar, aes(x = xlab, y = pct, fill = cls)) +
 pdf(out("FigS2_genome_novelty.pdf"), width = 8, height = 6)
 print(p_nov)
 dev.off()
+
+
+## ============================================================================
+## SECTION 13. ROBUSTNESS CHECKS
+## ============================================================================
+## Added December 2026 after internal review. None of these replaces a primary
+## analysis; each asks whether a result depends on one analytical choice.
+##   13.1 Trait models without the phylum term (what lineage alone produces)
+##   13.2 Finer control of relatedness: family random effect, within-phylum
+##        models with site, and a phylogenetic logistic model on the tree
+##   13.3 Reference habitat split into human and non-human animal hosts;
+##        table of the air-enriched MAGs
+##   13.4 MAGs carrying the glutamate decarboxylase system
+##   13.5 Alternative definitions of air association (mapped-read
+##        normalisation, site-centred ratio, detection filter)
+##   13.6 Detectable effect restated for genes that are not near-universal
+##   13.7 Field control and site specificity as shares of MAG-mapped reads
+
+## ---- 13.1 Category models without phylum: fitted in Section 11B (rb_site, rb_nophy) ----
+
+## ---- 13.2 Finer control of relatedness -------------------------------------
+mm_dat <- mm_dat %>%
+  mutate(family = str_remove(str_extract(gtdb_classification, "f__[^;]*"), "^f__"),
+         family = factor(ifelse(is.na(family) | family == "", paste0("unclassified_", phylum), family)))
+rb_family <- cat_counts %>% inner_join(mm_dat %>% filter(!is.na(grp)), by = "MAG_id") %>%
+  group_by(Trait_Category) %>%
+  group_modify(function(x, k)
+    fit_one(x, cbind(k, m - k) ~ grp + z_logKO + z_compl + site + (1 | phylum) + (1 | family), "grpAir-enriched")) %>%
+  ungroup() %>% mutate(model = "primary + family random effect", padj = p.adjust(p, "BH")) %>% add_or()
+
+## within-phylum models with site added (the primary within-phylum models omit it)
+rb_within_site <- bind_rows(lapply(WITHIN_PHY, function(ph) {
+  d <- mm_dat %>% filter(phylum == ph, !is.na(grp))
+  cat_counts %>% inner_join(d, by = "MAG_id") %>% group_by(Trait_Category) %>%
+    group_modify(function(x, k) {
+      fit <- tryCatch(suppressWarnings(glm(cbind(k, m - k) ~ grp + z_logKO + z_compl + site,
+                                           family = binomial, data = x)), error = function(e) NULL)
+      if (is.null(fit)) return(tibble(est = NA_real_, se = NA_real_, p = NA_real_))
+      co <- summary(fit)$coefficients["grpAir-enriched", ]
+      tibble(est = co["Estimate"], se = co["Std. Error"], p = co["Pr(>|z|)"])
+    }) %>% ungroup() %>%
+    mutate(model = paste0("within ", ph, ", with site"), padj = p.adjust(p, "BH"))
+})) %>% add_or()
+
+## Phylogenetic logistic model on the tree (Ives and Helmus 2011; ape::binaryPGLMM).
+## Response: air-enriched (1) vs air-depleted (0). Predictor: share of the
+## category's marker genes present. The phylogenetic covariance replaces the
+## phylum term, so relatedness is modelled at every depth of the tree.
+rb_pglmm <- NULL
+if (exists("tr")) {
+  pg_dat <- mm_dat %>% filter(!is.na(grp)) %>% mutate(enr = as.integer(grp == "Air-enriched"))
+  tr_p <- keep.tip(tr, pg_dat$MAG_id)
+  rb_pglmm <- cat_counts %>% inner_join(pg_dat, by = "MAG_id") %>%
+    mutate(share = k / m) %>% group_by(Trait_Category) %>%
+    group_modify(function(x, k) {
+      x <- as.data.frame(x); rownames(x) <- x$MAG_id; x <- x[tr_p$tip.label, ]
+      x$z_share <- as.numeric(scale(x$share))
+      if (!is.finite(sd(x$share)) || sd(x$share) == 0) return(tibble(est = NA_real_, se = NA_real_, p = NA_real_, s2 = NA_real_))
+      fit <- tryCatch(suppressWarnings(binaryPGLMM(enr ~ z_share + z_logKO + z_compl + site, data = x, phy = tr_p)),
+                      error = function(e) NULL)
+      if (is.null(fit)) return(tibble(est = NA_real_, se = NA_real_, p = NA_real_, s2 = NA_real_))
+      i <- which(rownames(fit$B) == "z_share")
+      tibble(est = fit$B[i, 1], se = fit$B.se[i, 1], p = fit$B.pvalue[i, 1], s2 = fit$s2)
+    }) %>% ungroup() %>%
+    mutate(model = "phylogenetic logistic model (enriched ~ marker share, per SD)", padj = p.adjust(p, "BH")) %>% add_or()
+}
+rb_models <- bind_rows(rb_site, rb_nophy, rb_full, rb_family, rb_within_site, rb_pglmm) %>%
+  select(model, Trait_Category, OR, OR_lo, OR_hi, p, padj, any_of(c("warn", "s2")))
+cat("\n=== 13.1-13.2 Category odds ratios under each model ===\n")
+print(rb_models %>% mutate(across(c(OR, OR_lo, OR_hi), ~ round(.x, 2)), p = signif(p, 2), padj = signif(padj, 2)) %>%
+        select(model, Trait_Category, OR, OR_lo, OR_hi, p, padj) %>% as.data.frame())
+fwrite(rb_models, out("Robust_category_models.tsv"), sep = "\t")
+
+## ---- 13.3 Reference habitat: human vs non-human animal hosts ---------------
+if (exists("hab")) {
+  kw_human <- "homo sapiens|\\bhuman\\b|\\bpatient\\b"
+  kw_livestock <- "bos taurus|bovine|cattle|\\bcow\\b|\\box\\b|buffalo|sus scrofa|\\bpig\\b|swine|equus|horse|sheep|goat|ruminant|rumen|chicken|poultry"
+  hab <- hab %>% mutate(
+    host_txt = tolower(paste(coalesce(host, ""), coalesce(isolation_source, ""))),
+    habitat_detail = case_when(
+      habitat != "Animal-associated" ~ habitat,
+      grepl(kw_human, host_txt, perl = TRUE) ~ "Animal: human",
+      grepl(kw_livestock, host_txt, perl = TRUE) ~ "Animal: livestock",
+      TRUE ~ "Animal: other or unspecified"))
+  hab_detail <- hab %>% count(air_group, habitat_detail) %>% arrange(air_group, desc(n))
+  cat("\n=== 13.3 Reference habitat, animal hosts split ===\n"); print(as.data.frame(hab_detail))
+  fwrite(hab_detail, out("Robust_habitat_detail.tsv"), sep = "\t")
+  ## Fisher tests on stricter definitions
+  hab_inf2 <- hab %>% filter(habitat != "Unknown")
+  ft <- function(d, flag, label) { t <- table(d$air_group, flag)
+    f <- fisher.test(t); tibble(test = label, n_enr = sum(d$air_group == "Air-enriched"), n_dep = sum(d$air_group == "Air-depleted"),
+      k_enr = sum(flag[d$air_group == "Air-enriched"]), k_dep = sum(flag[d$air_group == "Air-depleted"]),
+      OR = unname(f$estimate), p = f$p.value) }
+  noh <- hab_inf2 %>% filter(habitat_detail != "Animal: human")
+  rb_hab_test <- bind_rows(
+    ft(hab_inf2, hab_inf2$habitat == "Animal-associated", "animal-associated (primary)"),
+    ft(noh, noh$habitat == "Animal-associated", "animal-associated, human-host references removed"),
+    ft(hab_inf2, hab_inf2$habitat_detail == "Animal: livestock", "livestock host only"))
+  cat("\n=== 13.3 Fisher tests ===\n"); print(as.data.frame(rb_hab_test))
+  fwrite(rb_hab_test, out("Robust_habitat_tests.tsv"), sep = "\t")
+}
+
+## ---- 13.4 gad carriers and 13.3 table of air-enriched MAGs ------------------
+gad <- pres %>% filter(Gene %in% c("gadA/gadB", "gadC")) %>%
+  pivot_wider(id_cols = MAG_id, names_from = Gene, values_from = present) %>%
+  rename(gadAB = `gadA/gadB`)
+tax <- function(x, r) str_remove(str_extract(x, paste0(r, "__[^;]*")), paste0("^", r, "__"))
+enr_tab <- bact %>% filter(air_group == "Air-enriched") %>%
+  transmute(MAG_id, site, log2_ratio = round(lfc_own, 2), phylum,
+            family = tax(gtdb_classification, "f"), genus = tax(gtdb_classification, "g"),
+            species = tax(gtdb_classification, "s"), closest_ref_ANI = gtdb_closest_ani,
+            genome_size_Mb = round(genome_size / 1e6, 2), completeness) %>%
+  left_join(gad, by = "MAG_id")
+if (exists("hab")) enr_tab <- enr_tab %>%
+  left_join(hab %>% select(MAG_id, ref_organism, ref_host = host, ref_isolation_source = isolation_source,
+                           ref_habitat = habitat_detail), by = "MAG_id")
+gad_tab <- bact %>% filter(air_group != "Intermediate") %>% left_join(gad, by = "MAG_id") %>%
+  filter(gadAB == 1 | gadC == 1) %>%
+  transmute(MAG_id, site, air_group, log2_ratio = round(lfc_own, 2), phylum,
+            family = tax(gtdb_classification, "f"), genus = tax(gtdb_classification, "g"), gadAB, gadC)
+if (exists("hab")) gad_tab <- gad_tab %>% left_join(hab %>% select(MAG_id, ref_habitat = habitat_detail, ref_host = host), by = "MAG_id")
+cat("\n=== 13.4 MAGs carrying gadA/gadB or gadC, by group and phylum ===\n")
+print(as.data.frame(gad_tab %>% count(air_group, phylum, gadAB, gadC)))
+cat("\nAir-enriched gad carriers:\n"); print(as.data.frame(gad_tab %>% filter(air_group == "Air-enriched")))
+fwrite(gad_tab, out("Robust_gad_carriers.tsv"), sep = "\t")
+
+## ---- 13.5 Alternative definitions of air association ------------------------
+## (a) coverage normalised to reads that mapped to the MAG set (removes the
+##     difference in the bacterial or MAG-derived share of each library)
+## (b) primary ratio centred on the site median
+## (c) detection filter from mapped read counts (and inStrain breadth at DF)
+mapped <- setNames(reads$primary_mapped, reads$sample)
+cov_map <- as.data.frame(cov); for (s in SAMPLES) cov_map[[s]] <- cov_map[[s]] / mapped[[s]] * 1e8
+alt <- bact %>% select(MAG_id, site, lfc_own, air_group)
+a_m <- e_m <- numeric(nrow(alt))
+for (i in seq_len(nrow(alt))) {
+  r <- match(alt$MAG_id[i], cov_map$MAG_id); s <- alt$site[i]
+  a <- SAMPLES[site_of_sample == s & SAMPLES %in% AIR_COLS]; e <- SAMPLES[site_of_sample == s & !SAMPLES %in% AIR_COLS]
+  a_m[i] <- cov_map[r, a]; e_m[i] <- mean(unlist(cov_map[r, e]))
+}
+alt <- alt %>% mutate(lfc_mapped = log2((a_m + PSEUDO) / (e_m + PSEUDO)),
+                      lfc_centred = lfc_own - ave(lfc_own, site, FUN = median))
+if (file.exists("data/controls/genome_mapped_reads_17samples.tsv")) {
+  ix <- fread("data/controls/genome_mapped_reads_17samples.tsv", header = FALSE,
+              col.names = c("MAG_id", "sample", "n_reads", "length")) %>%
+    filter(MAG_id != "genome") %>% mutate(n_reads = as.numeric(n_reads), length = as.numeric(length))
+  ix <- ix %>% mutate(exp_breadth = 1 - exp(-n_reads * 150 / length))
+  own_air_s <- setNames(sapply(alt$site, function(s) SAMPLES[site_of_sample == s & SAMPLES %in% AIR_COLS]), alt$MAG_id)
+  ixa <- ix %>% filter(MAG_id %in% alt$MAG_id) %>% filter(sample == own_air_s[MAG_id]) %>%
+    select(MAG_id, air_reads = n_reads, air_exp_breadth = exp_breadth)
+  alt <- alt %>% left_join(ixa, by = "MAG_id")
+}
+if (file.exists("data/instrain_DF/A_DF1_genome_info.tsv")) {
+  gi <- fread("data/instrain_DF/A_DF1_genome_info.tsv") %>%
+    transmute(MAG_id = sub("\\.fa(sta)?$", "", genome), air_breadth_DF = breadth)
+  alt <- alt %>% left_join(gi, by = "MAG_id")
+}
+cls <- function(x) ifelse(x >= LFC_CUT, "Air-enriched", ifelse(x <= -LFC_CUT, "Air-depleted", "Intermediate"))
+alt <- alt %>% mutate(grp_mapped = cls(lfc_mapped), grp_centred = cls(lfc_centred))
+fwrite(alt, out("Robust_alternative_ratios_per_MAG.tsv"), sep = "\t")
+
+alt_summary <- function(col_lfc, col_grp, label) {
+  d <- mm_dat %>% select(-grp) %>% left_join(alt %>% select(MAG_id, lfc_alt = all_of(col_lfc), g_alt = all_of(col_grp)), by = "MAG_id") %>%
+    mutate(grp = factor(ifelse(g_alt == "Intermediate", NA, g_alt), levels = c("Air-depleted", "Air-enriched")))
+  enr_ids <- d$MAG_id[which(d$grp == "Air-enriched")]
+  cm <- add_or(mm_category(d, "group"))
+  top <- cm %>% arrange(p) %>% slice(1)
+  acid <- cm %>% filter(Trait_Category == "Acid_pH_Stress_Tolerance")
+  gs  <- d %>% filter(!is.na(grp)) %>% mutate(y = log(genome_size))
+  g0  <- coef(lm(y ~ grp + site, data = gs))["grpAir-enriched"]
+  g1f <- suppressMessages(lmerTest::lmer(y ~ grp + site + (1 | phylum), data = gs))
+  g1  <- summary(g1f)$coefficients["grpAir-enriched", ]
+  lam <- NA_real_
+  if (exists("tr")) { x <- setNames(d$lfc_alt - ave(d$lfc_alt, d$site), d$MAG_id); tt <- keep.tip(tr, d$MAG_id)
+    lam <- phylosig(tt, x[tt$tip.label], method = "lambda")$lambda }
+  tibble(definition = label, n_enriched = length(enr_ids), n_intermediate = sum(d$g_alt == "Intermediate"),
+         n_depleted = sum(d$g_alt == "Air-depleted"),
+         enriched_by_site = site_tab(d$site[d$MAG_id %in% enr_ids]),
+         shared_with_primary = length(intersect(enr_ids, bact$MAG_id[bact$air_group == "Air-enriched"])),
+         pct_Bacillota_Actinomycetota = round(100 * mean(d$phylum[d$MAG_id %in% enr_ids] %in% c("Bacillota", "Actinomycetota")), 1),
+         lambda_site_centred = round(lam, 3),
+         n_categories_BH05 = sum(cm$padj < 0.05, na.rm = TRUE),
+         categories_BH05 = paste(sprintf("%s (OR %.2f)", cm$Trait_Category[which(cm$padj < 0.05)], cm$OR[which(cm$padj < 0.05)]), collapse = "; "),
+         acid_OR = round(acid$OR, 2), acid_padj = signif(acid$padj, 2),
+         genome_size_diff_site_pct = round(100 * (exp(g0) - 1), 1),
+         genome_size_diff_site_phylum_pct = round(100 * (exp(g1["Estimate"]) - 1), 1),
+         genome_size_p_site_phylum = signif(g1["Pr(>|t|)"], 2))
+}
+alt <- alt %>% mutate(grp_primary = air_group)
+rb_alt <- bind_rows(alt_summary("lfc_own", "grp_primary", "primary: per total reads"),
+                    alt_summary("lfc_mapped", "grp_mapped", "per MAG-mapped reads"),
+                    alt_summary("lfc_centred", "grp_centred", "primary ratio centred on site median"))
+cat("\n=== 13.5 Alternative definitions of air association ===\n"); print(as.data.frame(t(rb_alt)))
+fwrite(rb_alt, out("Robust_alternative_ratios_summary.tsv"), sep = "\t")
+
+## detection of the air-enriched MAGs in their own aerosol library, and the
+## spread of ratios among MAGs detected in both air and source
+det <- alt %>% filter(air_group == "Air-enriched") %>%
+  summarise(n = n(), min_air_reads = min(air_reads), median_air_reads = median(air_reads),
+            n_exp_breadth_ge50 = sum(air_exp_breadth >= 0.5), min_exp_breadth = min(air_exp_breadth),
+            n_DF = sum(site == "DF"), DF_min_breadth = min(air_breadth_DF[site == "DF"], na.rm = TRUE),
+            DF_n_breadth_ge50 = sum(air_breadth_DF[site == "DF"] >= 0.5, na.rm = TRUE))
+both <- alt %>% filter(air_exp_breadth >= 0.1)
+det2 <- tibble(n_all = nrow(alt), n_air_exp_breadth_ge10 = nrow(both),
+               by_site = site_tab(both$site),
+               lfc_q05 = quantile(both$lfc_own, 0.05), lfc_q95 = quantile(both$lfc_own, 0.95),
+               span_log2 = quantile(both$lfc_own, 0.95) - quantile(both$lfc_own, 0.05),
+               all_q05 = quantile(alt$lfc_own, 0.05), all_q95 = quantile(alt$lfc_own, 0.95),
+               n_at_pseudocount_floor = sum(bact$own_air_norm < PSEUDO))
+cat("\n=== 13.5 Detection of air-enriched MAGs in air ===\n"); print(as.data.frame(det)); print(as.data.frame(det2))
+fwrite(bind_cols(det, det2), out("Robust_detection.tsv"), sep = "\t")
+
+## ---- 13.6 Detectable effect, excluding near-universal genes ------------------
+mde2 <- mde %>% mutate(diff_up = detectable_up - prev_dep,
+                       class = case_when(prev_dep > 0.9 ~ "near-universal (>90%)", prev_dep < 0.1 ~ "rare (<10%)", TRUE ~ "10 to 90%")) %>%
+  group_by(class) %>% summarise(n_genes = n(), min_pts = 100 * min(diff_up), median_pts = 100 * median(diff_up), max_pts = 100 * max(diff_up))
+cat("\n=== 13.6 Smallest detectable increase in prevalence (percentage points) ===\n"); print(as.data.frame(mde2))
+fwrite(mde2, out("Robust_detectable_effects_by_prevalence.tsv"), sep = "\t")
+fwrite(enr_tab, out("SuppTable_air_enriched_MAGs.tsv"), sep = "\t")
+cat("\n=== 13.3 Air-enriched MAGs ===\n"); print(as.data.frame(enr_tab %>% select(MAG_id, log2_ratio, phylum, genus, gadAB, gadC, any_of(c("ref_host", "ref_habitat")))))
+
+
+## ---- 13.7 Field control and site specificity as shares of MAG-mapped reads ----
+## The primary control comparison uses reads per kilobase per million total reads,
+## which also reflects how few control reads map to any MAG. Here each MAG is
+## expressed as a share (parts per million) of the reads that mapped to the MAG
+## set in each library, so libraries are compared by composition.
+if (exists("ix")) {
+  ixs <- ix %>% group_by(sample) %>% mutate(ppm = 1e6 * n_reads / sum(n_reads)) %>% ungroup()
+  enr_df_ids <- bact$MAG_id[bact$air_group == "Air-enriched" & bact$site == "DF"]
+  wide <- ixs %>% filter(MAG_id %in% enr_df_ids) %>% select(MAG_id, sample, ppm) %>%
+    pivot_wider(names_from = sample, values_from = ppm)
+  other_air <- setdiff(intersect(AIR_COLS, names(wide)), "A_DF1")
+  ctrl_share <- wide %>% transmute(MAG_id, A_DF1, AC_DF2, ratio_air_to_control = A_DF1 / AC_DF2,
+                                   other_air_median = apply(across(all_of(other_air)), 1, median),
+                                   ratio_air_to_other_air = A_DF1 / other_air_median)
+  rb_ctrl <- tibble(n = nrow(ctrl_share),
+                    median_ppm_DF_air = median(ctrl_share$A_DF1), median_ppm_DF_control = median(ctrl_share$AC_DF2),
+                    median_ratio_air_to_control = median(ctrl_share$ratio_air_to_control),
+                    n_higher_in_control = sum(ctrl_share$ratio_air_to_control < 1),
+                    median_ppm_other_air = median(ctrl_share$other_air_median),
+                    median_ratio_air_to_other_air = median(ctrl_share$ratio_air_to_other_air),
+                    min_ratio_air_to_other_air = min(ctrl_share$ratio_air_to_other_air),
+                    n_ratio_other_air_lt2 = sum(ctrl_share$ratio_air_to_other_air < 2))
+  cat("\n=== 13.7 DF air-enriched MAGs as shares of MAG-mapped reads ===\n"); print(as.data.frame(rb_ctrl))
+  print(as.data.frame(ctrl_share %>% arrange(ratio_air_to_other_air) %>% head(6)))
+  fwrite(ctrl_share, out("Robust_control_shares_per_MAG.tsv"), sep = "\t")
+  fwrite(rb_ctrl, out("Robust_control_shares_summary.tsv"), sep = "\t")
+}
 
 
 ## ============================================================================

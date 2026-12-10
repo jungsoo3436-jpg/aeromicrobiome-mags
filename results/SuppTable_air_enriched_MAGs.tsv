@@ -1,0 +1,41 @@
+MAG_id	site	log2_ratio	phylum	family	genus	species	closest_ref_ANI	genome_size_Mb	completeness	gadAB	gadC	ref_organism	ref_host	ref_isolation_source	ref_habitat
+BB.bin.35	BB	9.11	Chlamydiota	Rhabdochlamydiaceae	Rhabdochlamydia	""		1.52	94.59	0	1				
+DF.bin.113	DF	1.91	Bacteroidota	Muribaculaceae	Lepagella	Lepagella sp017547845	97.01	1.85	92.11	0	0	Muribaculaceae bacterium	water buffalo	ruminant gastrointestinal tract	Animal: livestock
+DF.bin.114	DF	3.69	Actinomycetota	Bifidobacteriaceae	Bifidobacterium	Bifidobacterium ruminantium	99.11	1.73	86.9	1	1	Bifidobacterium ruminantium DSM 6489			Unknown
+DF.bin.160	DF	1.73	Bacillota	Aerococcaceae	Fundicoccus	""		1.95	96.47	0	0				
+DF.bin.170	DF	1.4	Bacteroidota	Muribaculaceae	RGIG4576	RGIG4576 sp904501735	98.17	1.76	77.85	0	0	uncultured Muribaculaceae bacterium		feces	Animal: other or unspecified
+DF.bin.18	DF	2.67	Bacillota	Carnobacteriaceae	JAUNQW01	""	82.97	1.22	80.34	0	0				
+DF.bin.23	DF	3.76	Actinomycetota	Bifidobacteriaceae	Bifidobacterium	Bifidobacterium merycicum	99.64	2.19	96.93	1	1	Bifidobacterium merycicum DSM 6492			Unknown
+DF.bin.242	DF	1.42	Actinomycetota	Mycobacteriaceae	Corynebacterium	""	89.43	2.78	87.47	0	0				
+DF.bin.295	DF	4.08	Bacillota	Acutalibacteraceae	Ruminococcoides	Ruminococcoides sp900317315	98.81	1.84	88.43	0	0	uncultured Eubacteriales bacterium			Unknown
+DF.bin.317	DF	2.46	Actinomycetota	Micrococcaceae	Micrococcus	""	91.52	2.12	76.97	0	0				
+DF.bin.326	DF	2.22	Bacillota	Aerococcaceae	Jeotgalibaca	Jeotgalibaca porci	98.85	1.81	94.54	0	0	Jeotgalibaca porci	pig	liquid joint sample	Animal: livestock
+DF.bin.354	DF	3.71	Actinomycetota	Atopobiaceae	UBA1367	""	93.12	2.51	86.88	1	0				
+DF.bin.38	DF	4.33	Bacillota	Lachnospiraceae	Chordicoccus	Chordicoccus sp900317515	96.46	2.23	87.9	0	0	uncultured Eubacteriales bacterium			Unknown
+DF.bin.425	DF	1.17	Bacteroidota	Saprospiraceae	JANQSS01	""		2.47	95.64	0	0				
+DF.bin.431	DF	3.22	Actinomycetota	Bifidobacteriaceae	Bifidobacterium	Bifidobacterium globosum	99.53	1.71	96.38	0	1	Bifidobacterium pseudolongum subsp. globosum	bovine	Bovine rumen	Animal: livestock
+DF.bin.496	DF	3.52	Actinomycetota	Mycobacteriaceae	Corynebacterium	""		2.2	85.44	0	0				
+DF.bin.544	DF	2.86	Pseudomonadota	Succinivibrionaceae	JAXJQF01	JAXJQF01 sp036311285	99.33	1.9	93.86	0	0	Ruminobacter sp.	Bos taurus	stool	Animal: livestock
+DF.bin.568	DF	2.5	Bacteroidota	Bacteroidaceae	Prevotella	Prevotella sp017424205	97.54	2.03	81.21	0	0	Prevotella sp.	dairy cattle	ruminant gastrointestinal tract	Animal: livestock
+DF.bin.577	DF	4.37	Bacillota	Acutalibacteraceae	Ruminococcoides	Ruminococcoides sp900100595	98.74	1.83	80.66	0	0	Ruminococcaceae bacterium P7			Unknown
+DF.bin.597	DF	6.2	Bacillota	Salinicoccaceae	Jeotgalicoccus	""	86.86	1.82	96.93	0	0				
+DF.bin.614	DF	1.87	Bacteroidota	P3	Onthomorpha	Onthomorpha sp002358835	98.03	1.61	82.41	0	0	Bacteroidales bacterium UBA3389		gut of vertebrate mammal	Animal: other or unspecified
+DF.bin.627	DF	8.3	Bacillota	Staphylococcaceae	Staphylococcus	Staphylococcus auricularis	95.97	1.86	90.47	0	0	Staphylococcus auricularis	Homo sapiens	ear	Animal: human
+DF.bin.630	DF	1.87	Actinomycetota	Actinomycetaceae	Trueperella	Trueperella sp012727825	99.21	1.87	77.01	0	0	Trueperella sp.		anaerobic digestion of organic wastes under variable temperature conditions and feedstocks	Engineered/waste
+DF.bin.65	DF	1.97	Bacillota	Acutalibacteraceae	RUG420	RUG420 sp900317085	98.61	1.76	88.98	0	0	uncultured Eubacteriales bacterium			Unknown
+DF.bin.663	DF	1.41	Bacillota	Streptococcaceae	Streptococcus	Streptococcus parauberis	99.03	1.84	93.6	0	0	Streptococcus parauberis NCFD 2020			Unknown
+DF.bin.675	DF	1.48	Vulcanimicrobiota	JADMJV01	JAEXNA01	""		4.64	87.46	1	0				
+DF.bin.686	DF	1.61	Bacteroidota	Rikenellaceae	Alistipes	Alistipes sp017380955	98.87	1.58	85.1	1	1	Alistipes sp.	dairy cattle	ruminant gastrointestinal tract	Animal: livestock
+DF.bin.691	DF	2.87	Actinomycetota	Mycobacteriaceae	Corynebacterium	Corynebacterium dentalis	95.35	1.88	82.13	0	0	Corynebacterium dentalis		tooth	Animal: other or unspecified
+DF.bin.699	DF	2.71	Bacillota	Acutalibacteraceae	Ruminococcoides	Ruminococcoides bromii_A	99.63	1.77	89.02	0	0	Ruminococcus sp. YE282			Unknown
+DF.bin.711	DF	1.01	Planctomycetota	Lacipirellulaceae	Bythopirellula	""		4.76	97.63	1	0				
+DF.bin.738	DF	3.68	Bacillota	Lachnospiraceae	Chordicoccus	Chordicoccus sp900320575	99.73	2.06	94.28	0	0	uncultured Eubacteriales bacterium			Unknown
+DF.bin.747	DF	8.28	Bacillota	Salinicoccaceae	Nosocomiicoccus	Nosocomiicoccus stercorigallinarum	95.18	1.35	79.07	0	0	Nosocomiicoccus ampullae			Unknown
+DF.bin.767	DF	2.01	Bacillota	Streptococcaceae	Lactococcus	Lactococcus formosensis	97.84	2.05	96.56	0	0	Lactococcus formosensis			Food
+DF.bin.818	DF	5.32	Bacillota	Salinicoccaceae	Phocicoccus	Phocicoccus schoeneichii	98.48	1.51	90.33	0	0	Phocicoccus schoeneichii			Unknown
+DF.bin.824	DF	1.79	Bacillota	Enterococcaceae	Enterococcus_I	Enterococcus_I aquimarinus	97.91	1.99	96.36	0	0	Enterococcus aquimarinus		sea water	Environmental
+DF.bin.831	DF	6.03	Bacillota	Carnobacteriaceae	Alloiococcus	""		1.4	85.33	0	1				
+VL.bin.16	VL	6.21	Actinomycetota	Micrococcaceae	Glutamicibacter	Glutamicibacter bergerei	98.35	3	87.41	0	0	Glutamicibacter bergerei		Surface of Camembert cheese	Food
+VL.bin.316	VL	6.32	Bacillota	Aerococcaceae	Aerococcus	Aerococcus agrisoli	97.55	1.93	87.97	0	0	Aerococcus agrisoli		soil	Environmental
+VL.bin.603	VL	7.39	Actinomycetota	Micrococcaceae	Glutamicibacter	Glutamicibacter mishrai	98.47	3.27	91.73	0	0	Glutamicibacter mishrai	Dipsastraea veroni	coral mucus	Animal: other or unspecified
+VL.bin.964	VL	6.39	Bacillota	Aerococcaceae	Aerococcus	Aerococcus urinaeequi	96.73	1.51	84.62	0	0	Aerococcus urinaeequi	Equus caballus	Horse urine	Animal: livestock

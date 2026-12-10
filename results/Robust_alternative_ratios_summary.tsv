@@ -1,0 +1,4 @@
+definition	n_enriched	n_intermediate	n_depleted	enriched_by_site	shared_with_primary	pct_Bacillota_Actinomycetota	lambda_site_centred	n_categories_BH05	categories_BH05	acid_OR	acid_padj	genome_size_diff_site_pct	genome_size_diff_site_phylum_pct	genome_size_p_site_phylum
+primary: per total reads	40	77	284	BB:1, DF:35, VL:4	40	75	0.758	1	Acid_pH_Stress_Tolerance (OR 3.21)	3.21	0.027	-32.6	-6.7	0.22
+per MAG-mapped reads	54	117	230	BB:1, DF:48, VL:5	40	72.2	0.768	0	""	1.79	0.25	-31.7	-7.4	0.17
+primary ratio centred on site median	116	164	121	BB:11, DF:54, VL:51	40	53.4	0.758	1	C1_and_Trace_Gas_Metabolism (OR 3.52)	1.42	0.55	-5.7	-1	0.82

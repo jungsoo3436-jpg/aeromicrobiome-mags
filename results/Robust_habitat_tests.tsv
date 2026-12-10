@@ -1,0 +1,4 @@
+test	n_enr	n_dep	k_enr	k_dep	OR	p
+animal-associated (primary)	17	42	12	9	8.40143039657058	0.000693157789520312
+animal-associated, human-host references removed	16	42	11	9	7.71202388639243	0.00145730568908904
+livestock host only	17	42	7	7	3.41491826372829	0.0873692786386508

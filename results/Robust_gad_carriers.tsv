@@ -1,0 +1,55 @@
+MAG_id	site	air_group	log2_ratio	phylum	family	genus	gadAB	gadC	ref_habitat	ref_host
+BB.bin.119	BB	Air-depleted	-7.09	Pseudomonadota	Burkholderiaceae	Rhodoferax_C	1	0		
+BB.bin.135	BB	Air-depleted	-9.42	Chlamydiota	Rhabdochlamydiaceae	PALSA-1444	0	1		
+BB.bin.137	BB	Air-depleted	-12.92	Chlamydiota	Rhabdochlamydiaceae	JAGXTH01	0	1		
+BB.bin.142	BB	Air-depleted	-12.98	Chlamydiota	SM23-39	CAITMJ01	0	1		
+BB.bin.169	BB	Air-depleted	-9.25	Acidobacteriota	Acidobacteriaceae	Edaphobacter	0	1		
+BB.bin.183	BB	Air-depleted	-6.54	Actinomycetota	Solirubrobacteraceae	Palsa-744	1	0		
+BB.bin.184	BB	Air-depleted	-8.05	Pseudomonadota	Acetobacteraceae	Rhodopila	1	1		
+BB.bin.205	BB	Air-depleted	-8.87	Pseudomonadota	Acetobacteraceae	Acidocella	0	1		
+BB.bin.211	BB	Air-depleted	-5.39	Actinomycetota	Solirubrobacteraceae	Palsa-744	1	0		
+BB.bin.234	BB	Air-depleted	-14.1	Chlamydiota	Rhabdochlamydiaceae	""	0	1		
+BB.bin.257	BB	Air-depleted	-12.54	Pseudomonadota	Diplorickettsiaceae	Aquirickettsiella	0	1		
+BB.bin.269	BB	Air-depleted	-8.4	Babelota	Chromulinivoraceae	SP22	0	1		
+BB.bin.310	BB	Air-depleted	-5.6	Pseudomonadota	Acetobacteraceae	DATAPS01	1	0		
+BB.bin.313	BB	Air-depleted	-11.08	Chlamydiota	SM23-39	JAKAFF01	0	1		
+BB.bin.346	BB	Air-depleted	-10.77	Chlamydiota	Rhabdochlamydiaceae	JABDDH01	0	1		
+BB.bin.347	BB	Air-depleted	-11.59	Babelota	Chromulinivoraceae	JACPFN01	0	1		
+BB.bin.35	BB	Air-enriched	9.11	Chlamydiota	Rhabdochlamydiaceae	Rhabdochlamydia	0	1		
+BB.bin.363	BB	Air-depleted	-10.61	Pseudomonadota	Legionellaceae	GCA-2786165	0	1		
+BB.bin.45	BB	Air-depleted	-14.74	Chlamydiota	SM23-39	JACQAR01	0	1		
+BB.bin.54	BB	Air-depleted	-12.16	Chlamydiota	SM23-39	CAITMJ01	0	1		
+BB.bin.98	BB	Air-depleted	-7.59	Pseudomonadota	Diplorickettsiaceae	Aquirickettsiella	0	1		
+DF.bin.114	DF	Air-enriched	3.69	Actinomycetota	Bifidobacteriaceae	Bifidobacterium	1	1	Unknown	
+DF.bin.133	DF	Air-depleted	-1.49	Gemmatimonadota	UBA6960	""	1	0		
+DF.bin.23	DF	Air-enriched	3.76	Actinomycetota	Bifidobacteriaceae	Bifidobacterium	1	1	Unknown	
+DF.bin.354	DF	Air-enriched	3.71	Actinomycetota	Atopobiaceae	UBA1367	1	0		
+DF.bin.377	DF	Air-depleted	-1.13	Actinomycetota	Iamiaceae	JAAZBK01	1	0		
+DF.bin.431	DF	Air-enriched	3.22	Actinomycetota	Bifidobacteriaceae	Bifidobacterium	0	1	Animal: livestock	bovine
+DF.bin.460	DF	Air-depleted	-1.75	Gemmatimonadota	Gemmatimonadaceae	JBBQHX01	1	0	Environmental	
+DF.bin.504	DF	Air-depleted	-3.65	Myxococcota	PHBI01	""	1	0		
+DF.bin.514	DF	Air-depleted	-1.8	Bacteroidota	CAIKAF01	JACVCJ01	1	0	Animal: livestock	Bos taurus
+DF.bin.532	DF	Air-depleted	-4.59	Myxococcota	Haliangiaceae	NORP324	1	0		
+DF.bin.620	DF	Air-depleted	-1.17	Actinomycetota	Micrococcaceae	Glutamicibacter	0	1	Unknown	
+DF.bin.675	DF	Air-enriched	1.48	Vulcanimicrobiota	JADMJV01	JAEXNA01	1	0		
+DF.bin.686	DF	Air-enriched	1.61	Bacteroidota	Rikenellaceae	Alistipes	1	1	Animal: livestock	dairy cattle
+DF.bin.711	DF	Air-enriched	1.01	Planctomycetota	Lacipirellulaceae	Bythopirellula	1	0		
+DF.bin.8	DF	Air-depleted	-3.3	Pseudomonadota	Oleiphilaceae	Marinobacter	1	0	Environmental	
+DF.bin.831	DF	Air-enriched	6.03	Bacillota	Carnobacteriaceae	Alloiococcus	0	1		
+DF.bin.835	DF	Air-depleted	-1.99	Pseudomonadota	Pseudohongiellaceae	UBA5078	1	0		
+DF.bin.857	DF	Air-depleted	-3.87	Pseudomonadota	Oleiphilaceae	Marinobacter	1	0	Environmental	
+DF.bin.867	DF	Air-depleted	-2.33	Actinomycetota	70-9	VRUE01	1	0		
+DF.bin.90	DF	Air-depleted	-2.27	Cyanobacteriota	UBA7694	JBBKWI01	1	0		
+VL.bin.150	VL	Air-depleted	-7.54	Bacteroidota	UBA7960	UBA7960	1	0		
+VL.bin.171	VL	Air-depleted	-8.74	Bacteroidota	Saprospiraceae	Saprospira	1	0		
+VL.bin.172	VL	Air-depleted	-8.12	Bacteroidota	Flavobacteriaceae	GCA-2747695	1	0		
+VL.bin.227	VL	Air-depleted	-3.69	Myxococcota	Polyangiaceae	CALKVW01	1	0		
+VL.bin.263	VL	Air-depleted	-2.29	Actinomycetota	Propionibacteriaceae	Arachnia	0	1		
+VL.bin.375	VL	Air-depleted	-5.8	Desulfobacterota	Desulfobulbaceae	Desulfobulbus	1	0		
+VL.bin.535	VL	Air-depleted	-4.84	Myxococcota	Polyangiaceae	CALKVW01	1	0		
+VL.bin.617	VL	Air-depleted	-5.27	Pseudomonadota	Berkiellaceae	CADEEZ01	0	1		
+VL.bin.620	VL	Air-depleted	-6.97	Bdellovibrionota	JAMPXM01	Ga0074137	1	0		
+VL.bin.74	VL	Air-depleted	-5.81	Pseudomonadota	Pseudohongiellaceae	Pseudohongiella	1	0		
+VL.bin.815	VL	Air-depleted	-7.18	Bdellovibrionota	Bdellovibrionaceae	""	1	0		
+VL.bin.855	VL	Air-depleted	-6.65	Verrucomicrobiota	UBA11358	JADLHS01	0	1		
+VL.bin.908	VL	Air-depleted	-2.54	Actinomycetota	Ilumatobacteraceae	Ilumatobacter	1	0		

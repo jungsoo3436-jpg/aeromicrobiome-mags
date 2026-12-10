@@ -1,0 +1,2 @@
+n	min_air_reads	median_air_reads	n_exp_breadth_ge50	min_exp_breadth	n_DF	DF_min_breadth	DF_n_breadth_ge50	n_all	n_air_exp_breadth_ge10	by_site	lfc_q05	lfc_q95	span_log2	all_q05	all_q95	n_at_pseudocount_floor
+40	91143	273444.5	40	0.997776108952013	35	0.981721332682673	35	401	269	BB:3, DF:230, VL:36	-4.34860017360671	3.74040562103998	8.08900579464669	-10.6380692599198	2.85827820864653	1
