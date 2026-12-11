@@ -1,0 +1,5 @@
+sample	total_reads	reads_mapped	reads_id95_len90	genomes_breadth_ge10pct	genomes_breadth_ge50pct
+A_DF1	390551626	44451886	26568596	822	442
+S_DF1	466341057	14066616	2471700	285	7
+S_DF2	215843519	6586277	1220686	92	2
+AC_DF2	8706734	62681	29393	0	0

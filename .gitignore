@@ -11,3 +11,6 @@ corrected_analysis/
 # OS
 .DS_Store
 Thumbs.db
+
+# default R graphics device output
+Rplots.pdf

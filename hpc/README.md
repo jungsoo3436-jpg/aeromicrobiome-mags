@@ -3,13 +3,15 @@
 The steps below produced the derived tables in `../data/` from the raw reads
 deposited in the European Nucleotide Archive under accession PRJEB109287. Tool
 versions and all non-default parameters are given as reported in the manuscript
-Methods. The original job scripts are not yet included in this repository; they
-are available from the corresponding author on request and will be added here.
+Methods. Job scripts for the rumen comparison (step 10) are included; the job scripts
+for steps 1 to 9 are available from the corresponding author on request.
 
 ## 1. Read quality filtering
 
-KneadData 0.12.0, default settings, which trim adapters and low-quality bases with
-Trimmomatic. No reference database was used for read removal.
+KneadData 0.12.2, default settings, which trim adapters and low-quality bases with
+Trimmomatic 0.39 and remove reads containing tandem repeats with Tandem Repeats
+Finder. No reference database was used for read removal. The version is the one
+recorded in the KneadData run logs (August 2025).
 
 ## 2. Per-site co-assembly
 
@@ -40,7 +42,8 @@ averaged per MAG, weighting contigs by length.
 
 ## 5b. Read composition
 
-Quality-filtered reads from all 17 libraries were classified with Kraken2 to
+Quality-filtered reads from all 17 libraries were classified with Kraken2 2.1.3
+(PlusPF database, downloaded August 2025) to
 give the per-sample composition (unclassified, Bacteria, Archaea, Fungi,
 *Homo sapiens*, Viruses) that the read recruitment table and the field control
 comparison use. The reports are in `data/kraken_reports/`. This is the same
@@ -69,3 +72,23 @@ Farm soil metagenomes against the 233 Dairy Farm MAGs, using the minimap2 alignm
 from step 5. Because those alignments did not record read pairing, all aligned reads
 were used rather than only properly paired reads. Profiles were also generated with
 reads rarefied to 5x and 10x per position.
+
+## 10. Comparison with cattle rumen genomes
+
+Scripts are in `rumen_comparison/`.
+
+1. `prepare_reference.sh` downloads the 4,941 rumen MAGs of Stewart et al. (2019)
+   from Edinburgh DataShare (doi:10.7488/ds/2470), labels every contig with its
+   genome, concatenates them and builds a minimap2 2.28 short-read index.
+2. `rumen_map.slurm` maps the quality-filtered reads of the Dairy Farm aerosol, the
+   two Dairy Farm soil and the Dairy Farm field control metagenomes as single reads
+   with minimap2 2.28 (`-x sr`). `filter_pass_id95.awk` keeps primary alignments
+   with at least 95% identity (1 - edit distance / alignment length) over at least
+   90% of the read. Breadth of coverage per rumen genome is calculated with
+   samtools 1.18 (`samtools coverage`).
+3. `skani_mags_vs_rumen.sh` compares the 532 dereplicated MAGs with the rumen
+   genomes with skani 0.4.0 and keeps, for each MAG, the best match with ANI of at
+   least 95%.
+
+Outputs used in the paper: `rumen_read_mapping_summary.tsv` and
+`mags_rumen_best95.tsv` (Supplementary Table S2).
