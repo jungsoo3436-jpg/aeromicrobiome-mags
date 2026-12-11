@@ -1632,6 +1632,12 @@ theme_fig <- theme_classic(base_size = FIG_PT, base_family = FIG_FONT) +
         strip.background  = element_blank(),
         plot.tag          = element_text(size = FIG_PT + 2, face = "bold"),
         plot.margin       = margin(2, 3, 1, 1, "mm"))
+## Panel letter placed right above the y-axis line (used where a shared legend
+## sits on top, so the letter stays with its panel)
+tag_axis <- function(p, lab) p + labs(title = lab) +
+  theme(plot.title.position = "panel",
+        plot.title = element_text(size = FIG_PT + 2, face = "bold", hjust = 0, family = FIG_FONT,
+                                  margin = margin(b = 1.5, unit = "mm")))
 tag_panels <- function(p) p + plot_annotation(tag_levels = "A", tag_prefix = "(", tag_suffix = ")") &
   theme(plot.tag = element_text(size = FIG_PT + 2, face = "bold", family = FIG_FONT))
 
@@ -1676,7 +1682,7 @@ p1a <- ggplot(f1_df, aes(x = x, y = y, colour = air_group, shape = site)) +
   scale_colour_manual(values = GRP_COLS, guide = "none") +
   scale_shape_manual(values = SITE_SHAPES, labels = SITE_LABELS, name = NULL) +
   guides(shape = guide_legend(override.aes = list(size = 1.8, colour = "grey20"))) +
-  labs(x = "Coverage in source, soil or water (per 100 M reads)",
+  labs(x = "Coverage in source (per 100 M reads)",
        y = "Coverage in air (per 100 M reads)") +
   theme_fig +
   theme(legend.position = c(0.015, 0.015), legend.justification = c(0, 0),
@@ -1707,25 +1713,30 @@ p2b <- ggplot(null_df, aes(x = HHI)) +
   geom_vline(xintercept = hhi_enr, colour = COL_ENR, linewidth = 0.7) +
   annotate("text", x = hhi_enr + 0.006, y = Inf, vjust = 1.3, hjust = 0, colour = COL_ENR,
            size = (FIG_PT - 0.5) / .pt, family = FIG_FONT, lineheight = 0.95,
-           label = sprintf("%d air-enriched\nMAGs\nHHI = %.2f\np = %.3f", n_enr, hhi_enr, p_size_matched)) +
+           label = "Air-enriched\nMAGs") +
   scale_x_continuous(limits = c(min(0.08, min(null_df$HHI)), max(hhi_enr + 0.11, max(null_df$HHI))),
                      expand = c(0, 0)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
-  labs(x = sprintf("Phylum concentration (HHI)\nof %d random air-depleted MAGs", n_enr),
+  labs(x = "Phylum concentration (HHI)",
        y = "Number of random sets") +
   theme_fig
 save_fig(tag_panels(p2a + p2b + plot_layout(widths = c(1, 1.15))), "Fig2_phylum_composition", height_mm = 78)
 
 ## ---- Figure 3: tree of the bacterial MAGs and habitat of the closest reference
 if (exists("tr") && exists("ring_col")) {
+  F3_H <- 146; F3_TREE_W <- 116; F3_KEY_H <- 78    # mm: figure height, tree width, key panel height
+  KEY_PT <- FIG_PT + 1                             # text size in the keys and panel (B)
   draw_fig3 <- function() {
     cx <- function(pt) pt / FIG_PT                       # text size in points -> cex
-    layout(matrix(1:2, nrow = 1), widths = c(114, 66))
+    ## tree on the left over the full height; keys top right; (B) bottom right
+    layout(matrix(c(1, 2, 1, 3), nrow = 2, byrow = TRUE), widths = c(F3_TREE_W, FIG_W * 25.4 - F3_TREE_W),
+           heights = c(F3_KEY_H, F3_H - F3_KEY_H))
     ## (A) tree
     par(mar = c(0, 0, 0, 0), family = FIG_FONT, xpd = NA)
     R <- max(node.depth.edgelength(tr))
-    plot(tr, type = "fan", show.tip.label = FALSE, edge.width = 0.35, edge.color = "grey15",
-         x.lim = c(-2.55, 1.32) * R, y.lim = c(-1.32, 1.32) * R, no.margin = TRUE)
+    xr <- 1.30; yr <- xr * F3_H / F3_TREE_W              # equal scale on both axes
+    plot(tr, type = "fan", show.tip.label = FALSE, edge.width = 0.4, edge.color = "grey15",
+         x.lim = c(-xr, xr) * R, y.lim = c(-yr, yr) * R, no.margin = TRUE)
     lp <- get("last_plot.phylo", envir = .PlotPhyloEnv)
     a_tip <- atan2(lp$yy[1:ntip], lp$xx[1:ntip])
     rr0 <- max(sqrt(lp$xx[1:ntip]^2 + lp$yy[1:ntip]^2)) * 1.01
@@ -1739,38 +1750,41 @@ if (exists("tr") && exists("ring_col")) {
       seg(rr0 * 1.135, rr0 * 1.175, a_tip[k], SITE_COLS[[tip_site[k]]])
     }
     e <- which(tip_grp == "Air-enriched")
-    points(rr0 * 1.225 * cos(a_tip[e]), rr0 * 1.225 * sin(a_tip[e]), pch = 21, bg = COL_ENR, col = "black",
-           cex = 0.75, lwd = 0.5)
-    ## keys in one column to the left of the tree
-    usr <- par("usr"); x0 <- usr[1] + 0.12 * R; yt <- usr[4] - 0.33 * R
-    lh <- strheight("M", cex = cx(FIG_PT - 0.5)) * 1.75   # line height
-    sw <- 0.085 * R                                       # swatch size
-    key <- function(y, lab, col, border = "grey40") {
-      rect(x0, y - sw / 2, x0 + sw, y + sw / 2, col = col, border = border, lwd = 0.4)
-      text(x0 + sw * 1.5, y, lab, adj = c(0, 0.5), cex = cx(FIG_PT - 0.5))
-    }
-    y <- yt
-    text(x0, y, "Phylum (shaded sectors)", adj = c(0, 0.5), cex = cx(FIG_PT), font = 2); y <- y - lh
-    for (p in setdiff(names(PHY_COLS), "Other")) { key(y, p, adjustcolor(PHY_COLS[[p]], alpha.f = 0.55)); y <- y - lh }
-    y <- y - lh * 0.6
-    text(x0, y, "Inner ring: air to source", adj = c(0, 0.5), cex = cx(FIG_PT), font = 2); y <- y - lh * 0.95
-    text(x0, y, "coverage ratio (log2)", adj = c(0, 0.5), cex = cx(FIG_PT), font = 2); y <- y - lh * 1.1
-    kw <- 0.95 * R; kh <- sw
-    rect(x0 + (0:100) / 101 * kw, y - kh / 2, x0 + (1:101) / 101 * kw, y + kh / 2, col = ring_pal, border = NA)
-    rect(x0, y - kh / 2, x0 + kw, y + kh / 2, border = "black", lwd = 0.4)
-    y <- y - lh * 0.95
-    text(x0 + c(0, 0.5, 1) * kw, y, c("-4", "0", "4"), cex = cx(FIG_PT - 0.5))
-    y <- y - lh * 0.9
-    text(x0, y, "depleted", adj = c(0, 0.5), cex = cx(FIG_PT - 1), col = "grey25")
-    text(x0 + kw, y, "enriched", adj = c(1, 0.5), cex = cx(FIG_PT - 1), col = "grey25")
-    y <- y - lh * 1.5
-    text(x0, y, "Outer ring: site", adj = c(0, 0.5), cex = cx(FIG_PT), font = 2); y <- y - lh
-    for (s in names(SITE_COLS)) { key(y, SITE_NAMES[[s]], SITE_COLS[[s]]); y <- y - lh }
-    y <- y - lh * 0.5
-    points(x0 + sw / 2, y, pch = 21, bg = COL_ENR, col = "black", cex = 0.9, lwd = 0.5)
-    text(x0 + sw * 1.5, y, "Air-enriched MAG", adj = c(0, 0.5), cex = cx(FIG_PT - 0.5))
-    text(grconvertX(0.012, "ndc", "user"), grconvertY(0.985, "ndc", "user"), "(A)", adj = c(0, 1),
+    points(rr0 * 1.215 * cos(a_tip[e]), rr0 * 1.215 * sin(a_tip[e]), pch = 21, bg = COL_ENR, col = "black",
+           cex = 0.8, lwd = 0.5)
+    text(grconvertX(0.012, "nfc", "user"), grconvertY(0.99, "nfc", "user"), "(A)", adj = c(0, 1),
          cex = cx(FIG_PT + 2), font = 2)
+    ## keys for (A), in their own panel to the right of the tree
+    par(mar = c(0, 0, 0, 0), family = FIG_FONT, xpd = NA)
+    plot.new(); plot.window(xlim = c(0, 1), ylim = c(0, 1))
+    x0 <- 0.04
+    lh <- strheight("M", cex = cx(KEY_PT)) * 1.75   # line height
+    sw <- lh * 0.62                                        # swatch height
+    sx <- sw * F3_KEY_H / (FIG_W * 25.4 - F3_TREE_W)     # square swatch
+    key <- function(y, lab, col, border = "grey40") {
+      rect(x0, y - sw / 2, x0 + sx, y + sw / 2, col = col, border = border, lwd = 0.4)
+      text(x0 + sx * 1.6, y, lab, adj = c(0, 0.5), cex = cx(KEY_PT))
+    }
+    y <- 0.97
+    text(x0, y, "Phylum (shaded sectors)", adj = c(0, 0.5), cex = cx(KEY_PT + 0.5), font = 2); y <- y - lh
+    for (p in setdiff(names(PHY_COLS), "Other")) { key(y, p, adjustcolor(PHY_COLS[[p]], alpha.f = 0.55)); y <- y - lh }
+    y <- y - lh * 0.5
+    text(x0, y, "Inner ring: air to source", adj = c(0, 0.5), cex = cx(KEY_PT + 0.5), font = 2); y <- y - lh * 0.95
+    text(x0, y, "coverage ratio (log2)", adj = c(0, 0.5), cex = cx(KEY_PT + 0.5), font = 2); y <- y - lh * 1.1
+    kw <- 0.62
+    rect(x0 + (0:100) / 101 * kw, y - sw / 2, x0 + (1:101) / 101 * kw, y + sw / 2, col = ring_pal, border = NA)
+    rect(x0, y - sw / 2, x0 + kw, y + sw / 2, border = "black", lwd = 0.4)
+    y <- y - lh * 0.95
+    text(x0 + c(0, 0.5, 1) * kw, y, c("-4", "0", "4"), cex = cx(KEY_PT))
+    y <- y - lh * 0.9
+    text(x0, y, "depleted", adj = c(0, 0.5), cex = cx(KEY_PT - 0.5), col = "grey25")
+    text(x0 + kw, y, "enriched", adj = c(1, 0.5), cex = cx(KEY_PT - 0.5), col = "grey25")
+    y <- y - lh * 1.4
+    text(x0, y, "Outer ring: site", adj = c(0, 0.5), cex = cx(KEY_PT + 0.5), font = 2); y <- y - lh
+    for (s in names(SITE_COLS)) { key(y, SITE_NAMES[[s]], SITE_COLS[[s]]); y <- y - lh }
+    y <- y - lh * 0.3
+    points(x0 + sx / 2, y, pch = 21, bg = COL_ENR, col = "black", cex = 0.9, lwd = 0.5)
+    text(x0 + sx * 1.6, y, "Air-enriched MAG", adj = c(0, 0.5), cex = cx(KEY_PT))
 
     ## (B) habitat of the closest species-level reference genome
     if (exists("hab_tab")) {
@@ -1785,33 +1799,33 @@ if (exists("tr") && exists("ring_col")) {
       nnB <- as.matrix(mn[, gcol])
       ng  <- hab_tab %>% distinct(air_group, n_group)
       labB <- sprintf("%s\n(n = %d)", gcol, ng$n_group[match(gcol, ng$air_group)])
-      par(mar = c(3.4, 3.6, 6.2, 0.6), las = 1, mgp = c(2.2, 0.5, 0), tcl = -0.25, family = FIG_FONT, xpd = NA,
+      par(mar = c(3.6, 3.8, 9.4, 0.6), las = 1, mgp = c(2.2, 0.5, 0), tcl = -0.25, family = FIG_FONT, xpd = NA,
           lwd = 0.7)
       bx <- barplot(mmB, col = HAB_COLS[rownames(mmB)], border = "white", names.arg = rep("", 2),
-                    ylab = "", cex.axis = cx(FIG_PT - 0.5), width = 1, space = c(0.35, 0.45),
+                    ylab = "", cex.axis = cx(KEY_PT), width = 1, space = c(0.35, 0.45),
                     xlim = c(0, 3.1), ylim = c(0, 100), yaxs = "i", lwd = 0.7)
-      mtext("MAGs (%)", side = 2, line = 2.1, las = 0, cex = cx(FIG_PT))
-      text(bx, -4, labB, adj = c(0.5, 1), cex = cx(FIG_PT - 0.5))
+      mtext("MAGs (%)", side = 2, line = 2.3, las = 0, cex = cx(KEY_PT))
+      text(bx, -4, labB, adj = c(0.5, 1), cex = cx(KEY_PT))
       mid <- apply(mmB, 2, function(v) cumsum(v) - v / 2)
       for (j in 1:2) for (i in seq_len(nrow(mmB))) if (mmB[i, j] >= 6)
-        text(bx[j], mid[i, j], nnB[i, j], cex = cx(FIG_PT - 0.5),
+        text(bx[j], mid[i, j], nnB[i, j], cex = cx(KEY_PT),
              col = ifelse(rownames(mmB)[i] %in% c("Unknown", "Food"), "black", "white"))
-      ## key above the bars, in two columns, listed in stacking order (top to bottom)
+      ## key above the bars, in one column, listed in stacking order (top to bottom)
       labs_h <- sub("Engineered/waste", "Engineered or waste", rev(rownames(mmB)))
       cols_h <- rev(HAB_COLS[rownames(mmB)])
       fx <- function(v) grconvertX(v, "nfc", "user"); fy <- function(v) grconvertY(v, "nfc", "user")
-      text(fx(0.10), fy(0.955), "Habitat of the closest reference genome", adj = c(0, 0.5), cex = cx(FIG_PT), font = 2)
-      kx <- c(0.10, 0.10, 0.10, 0.50, 0.50)[seq_along(labs_h)]
-      ky <- c(0.905, 0.862, 0.819, 0.905, 0.862)[seq_along(labs_h)]
-      sx <- (fx(0.04) - fx(0)); sy <- (fy(0.03) - fy(0))
+      text(fx(0.10), fy(0.94), "Habitat of the closest reference genome", adj = c(0, 0.5), cex = cx(KEY_PT + 0.5), font = 2)
+      kx <- rep(0.10, length(labs_h))
+      ky <- 0.89 - (seq_along(labs_h) - 1) * 0.044
+      sy <- (fy(0.030) - fy(0)); sx <- (fx(0.030 * (F3_H - F3_KEY_H) / (FIG_W * 25.4 - F3_TREE_W)) - fx(0))
       for (i in seq_along(labs_h)) {
         rect(fx(kx[i]), fy(ky[i]) - sy / 2, fx(kx[i]) + sx, fy(ky[i]) + sy / 2, col = cols_h[i], border = "grey40", lwd = 0.4)
-        text(fx(kx[i]) + sx * 1.35, fy(ky[i]), labs_h[i], adj = c(0, 0.5), cex = cx(FIG_PT - 0.5))
+        text(fx(kx[i]) + sx * 1.35, fy(ky[i]), labs_h[i], adj = c(0, 0.5), cex = cx(KEY_PT))
       }
-      text(fx(0.012), fy(0.985), "(B)", adj = c(0, 1), cex = cx(FIG_PT + 2), font = 2)
+      text(fx(0.012), fy(0.975), "(B)", adj = c(0, 1), cex = cx(FIG_PT + 2), font = 2)
     }
   }
-  f3_h <- 92 / 25.4
+  f3_h <- F3_H / 25.4
   open_pdf(out("Fig3_lineage_and_reference_habitat.pdf"), FIG_W, f3_h); draw_fig3(); dev.off()
   open_png(out("Fig3_lineage_and_reference_habitat.png"), FIG_W, f3_h); draw_fig3(); dev.off()
 }
@@ -1858,9 +1872,9 @@ f4_names <- ggplot(tibble(Trait = factor(levels(f3_or$Trait), levels = levels(f3
 f4_list <- lapply(seq_along(panel_lv), function(i) f4_panel(panel_lv[i], sprintf("(%s)", LETTERS[i])))
 p4 <- wrap_plots(c(list(guide_area(), f4_names), f4_list), design = "#AAAA\nBCDEF",
                  heights = c(0.05, 1), widths = c(1.6, 1, 1, 1, 1), guides = "collect") +
-  plot_annotation(caption = "Odds ratio of marker gene presence, air-enriched relative to air-depleted MAGs (log scale)\nBelow 1, less frequent in air-enriched MAGs; above 1, more frequent") &
+  plot_annotation(caption = "Odds ratio (log scale)") &
   theme(legend.position = "top", legend.justification = "center", legend.direction = "horizontal",
-        plot.caption = element_text(size = FIG_PT, hjust = 0.72, family = FIG_FONT, lineheight = 1.05,
+        plot.caption = element_text(size = FIG_PT, hjust = 0.64, family = FIG_FONT, lineheight = 1.05,
                                     margin = margin(t = 2)))
 save_fig(p4, "Fig4_trait_odds_ratios", height_mm = 88)
 
@@ -1870,19 +1884,19 @@ if (exists("s1_df") && exists("s1b_df")) {
     lim <- range(c(d[[xv]], d[[yv]]) + 1e-3)
     ggplot(d, aes(x = .data[[xv]] + 1e-3, y = .data[[yv]] + 1e-3, fill = air_group)) +
       geom_abline(slope = 1, intercept = 0, colour = "black", linewidth = 0.35) +
-      geom_point(shape = 21, size = 1.5, alpha = 0.85, colour = "black", stroke = 0.2) +
+      geom_point(shape = 21, size = 1.5, alpha = 0.85, colour = "black", stroke = 0.2, show.legend = TRUE) +
       scale_x_log10(labels = label_log()) + scale_y_log10(labels = label_log()) +
       scale_fill_manual(values = GRP_COLS, name = NULL) +
       guides(fill = guide_legend(override.aes = list(size = 2.2, alpha = 1))) +
       labs(x = xl, y = yl) + theme_fig
   }
-  ps1 <- s1_panel(s1_df,  "AC_DF2", "A_DF1", "Field control (RPKM)", "Dairy Farm air (RPKM)") +
-    s1_panel(s1b_df, "AC_DF2", "A_DF1", "Field control\n(share of mapped reads, ppm)",
-             "Dairy Farm air\n(share of mapped reads, ppm)") +
-    s1_panel(s1b_df, "other_air", "A_DF1", "Other four air samples, median\n(share of mapped reads, ppm)",
-             "Dairy Farm air\n(share of mapped reads, ppm)") +
-    plot_layout(guides = "collect")
-  save_fig(tag_panels(ps1) & theme(legend.position = "top"), "FigS1_field_controls", height_mm = 72)
+  ## shared legend in its own row above the panel letters
+  ps1 <- guide_area() +
+    tag_axis(s1_panel(s1_df,  "AC_DF2", "A_DF1", "Field control (RPKM)", "Dairy Farm air (RPKM)"), "(A)") +
+    tag_axis(s1_panel(s1b_df, "AC_DF2", "A_DF1", "Field control (ppm)", "Dairy Farm air (ppm)"), "(B)") +
+    tag_axis(s1_panel(s1b_df, "other_air", "A_DF1", "Other air samples, median (ppm)", "Dairy Farm air (ppm)"), "(C)") +
+    plot_layout(design = "AAA\nBCD", heights = c(0.06, 1), guides = "collect")
+  save_fig(ps1 & theme(legend.position = "top"), "FigS1_field_controls", height_mm = 70)
 }
 
 ## ---- Supplementary Figure S2: similarity to the closest GTDB reference ------
@@ -1906,8 +1920,7 @@ p_fs3 <- ggplot(fs2 %>% mutate(sig = factor(sig, levels = c(TRUE, FALSE))), aes(
   scale_y_log10(breaks = c(0.1, 1, 10), labels = c("0.1", "1", "10")) +
   scale_fill_manual(values = c(`TRUE` = "black", `FALSE` = "white"), labels = SIG_LABS, name = NULL, drop = FALSE) +
   facet_wrap(~ Trait, ncol = 5, labeller = label_wrap_gen(width = 22)) +
-  labs(x = "Fold cut-off used to define air-enriched and air-depleted MAGs",
-       y = "Odds ratio of marker gene presence (95% CI)") +
+  labs(x = "Fold cut-off", y = "Odds ratio (95% CI)") +
   theme_fig +
   theme(legend.position = "top", panel.spacing = unit(3, "mm"),
         strip.clip = "off",
@@ -1916,7 +1929,7 @@ save_fig(p_fs3, "FigS3_cutoff_sensitivity", height_mm = 100)
 
 ## ---- Supplementary Figure S4: population genomics at Dairy Farm -------------
 if (exists("use") && exists("pd")) {
-  s4_pt <- function() geom_point(shape = 21, size = 2, alpha = 0.85, colour = "black", stroke = 0.25)
+  s4_pt <- function() geom_point(shape = 21, size = 2, alpha = 0.85, colour = "black", stroke = 0.25, show.legend = TRUE)
   lim <- range(c(use$soil, use$air)) * c(0.9, 1.05)
   ps4a <- ggplot(use, aes(x = soil, y = air, fill = air_group)) +
     geom_abline(slope = 1, intercept = 0, colour = "black", linewidth = 0.35) + s4_pt() +
@@ -1934,9 +1947,10 @@ if (exists("use") && exists("pd")) {
     scale_y_continuous(trans = pseudo_log_trans(sigma = 0.01, base = 10), limits = plim,
                        breaks = c(0, 0.01, 0.1, 1, 10), labels = c("0", "0.01", "0.1", "1", "10")) +
     coord_equal() +
-    labs(x = "Divergence between the two soil populations\n(popANI substitutions per 10 kb)",
-         y = "Divergence between air and soil populations\n(popANI substitutions per 10 kb)") + theme_fig
-  save_fig(tag_panels(ps4a + ps4b + plot_layout(guides = "collect")) &
+    labs(x = "Soil vs soil divergence (per 10 kb)",
+         y = "Air vs soil divergence (per 10 kb)") + theme_fig
+  save_fig((guide_area() + tag_axis(ps4a, "(A)") + tag_axis(ps4b, "(B)") +
+              plot_layout(design = "AA\nBC", heights = c(0.06, 1), guides = "collect")) &
              theme(legend.position = "top") &
              guides(fill = guide_legend(override.aes = list(size = 2.4, alpha = 1))),
            "FigS4_population_genomics", height_mm = 92)
