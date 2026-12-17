@@ -14,7 +14,7 @@ license: MIT
 repository-code: "https://github.com/jungsoo3436-jpg/aeromicrobiome-mags"
 preferred-citation:
   type: article
-  title: "Genome-resolved comparison shows that apparent selection in near-surface bioaerosols reflects lineage, not survival traits"
+  title: "Bacteria enriched in near-surface air are distinguished by lineage and origin, not by survival trait genes"
   authors:
     - family-names: "Park"
       given-names: "Jungsoo"

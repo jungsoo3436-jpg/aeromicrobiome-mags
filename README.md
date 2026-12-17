@@ -2,8 +2,8 @@
 
 Code and derived data for:
 
-**Park J, Fowler SJ.** Bacteria enriched in near-surface air are defined by lineage
-and origin, not survival traits.
+**Park J, Fowler SJ.** Bacteria enriched in near-surface air are distinguished by
+lineage and origin, not by survival trait genes.
 *(manuscript in preparation)*
 
 This repository reproduces every figure, table and statistic in the paper from the
