@@ -497,7 +497,7 @@ if (file.exists(F_KEGG)) {
 
 trait_labels <- c(
   DNA_Repair_Genome_Stability         = "DNA repair",
-  Oxidative_Stress_Defense            = "Oxidative stress defence",
+  Oxidative_Stress_Defense            = "Oxidative stress defense",
   Resource_Storage_Compounds          = "Storage compounds",
   Spore_Dormancy                      = "Sporulation",
   Pigmentation_UV_Protection          = "Pigmentation and UV protection",
@@ -1456,7 +1456,7 @@ alt_summary <- function(col_lfc, col_grp, label) {
 alt <- alt %>% mutate(grp_primary = air_group)
 rb_alt <- bind_rows(alt_summary("lfc_own", "grp_primary", "primary: per total reads"),
                     alt_summary("lfc_mapped", "grp_mapped", "per MAG-mapped reads"),
-                    alt_summary("lfc_centred", "grp_centred", "primary ratio centred on site median"))
+                    alt_summary("lfc_centred", "grp_centred", "primary ratio centered on site median"))
 cat("\n=== 13.5 Alternative definitions of air association ===\n"); print(as.data.frame(t(rb_alt)))
 fwrite(rb_alt, out("Robust_alternative_ratios_summary.tsv"), sep = "\t")
 

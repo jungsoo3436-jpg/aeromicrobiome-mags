@@ -28,7 +28,7 @@ Aerosols were collected 1.5 m above ground at five sites in Metro Vancouver, Can
 two water samples at Burns Bog. Each aerosol metagenome was co-assembled with its two
 paired source metagenomes, yielding 525 dereplicated bacterial metagenome-assembled
 genomes (MAGs). Each MAG was then compared with its own source environment at three
-levels: depth-normalised abundance, survival-associated gene content, and population
+levels: depth-normalized abundance, survival-associated gene content, and population
 structure.
 
 ## Repository layout
@@ -80,7 +80,7 @@ is what it produced, on macOS 27.0.1 under R 4.5.3 (see
 The same run on Linux x86_64 under R 4.3.3 reproduced every statistic to the
 precision reported in the paper, with the bootstrap tables byte-identical.
 Residual differences are confined to the tenth significant digit and beyond,
-and come from the iterative mixed-model optimiser and platform BLAS.
+and come from the iterative mixed-model optimizer and platform BLAS.
 
 ## Software used
 
