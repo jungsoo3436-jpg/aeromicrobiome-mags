@@ -8,10 +8,10 @@ for steps 1 to 9 are available from the corresponding author on request.
 
 ## 1. Read quality filtering
 
-KneadData 0.12.2, default settings, which trim adapters and low-quality bases with
-Trimmomatic 0.39 and remove reads containing tandem repeats with Tandem Repeats
-Finder. No reference database was used for read removal. The version is the one
-recorded in the KneadData run logs (August 2025).
+KneadData 0.12.0, default settings, which trim adapters and low-quality bases with
+Trimmomatic 0.39 (sliding window 4:20, minimum length 50 bp) and remove reads
+containing tandem repeats with Tandem Repeats Finder. No reference database was
+used for read removal.
 
 ## 2. Per-site co-assembly
 
