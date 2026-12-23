@@ -1278,6 +1278,7 @@ fwrite(nov_bar, out("FigS2_genome_novelty_classes.tsv"), sep = "\t")
 ##   13.3 Reference habitat split into human and non-human animal hosts;
 ##        table of the air-enriched MAGs
 ##   13.4 MAGs carrying the glutamate decarboxylase system
+##   13.4b Sporulation markers among Bacillota MAGs
 ##   13.5 Alternative definitions of air association (mapped-read
 ##        normalisation, site-centred ratio, detection filter)
 ##   13.6 Detectable effect restated for genes that are not near-universal
@@ -1390,6 +1391,24 @@ cat("\n=== 13.4 MAGs carrying gadA/gadB or gadC, by group and phylum ===\n")
 print(as.data.frame(gad_tab %>% count(air_group, phylum, gadAB, gadC)))
 cat("\nAir-enriched gad carriers:\n"); print(as.data.frame(gad_tab %>% filter(air_group == "Air-enriched")))
 fwrite(gad_tab, out("Robust_gad_carriers.tsv"), sep = "\t")
+
+## ---- 13.4b Sporulation markers among Bacillota MAGs --------------------------
+## How many Bacillota MAGs in each air association class carry at least one of
+## the four sporulation marker genes, and how many of those MAGs are Bacilli.
+spor <- pres %>% filter(Trait_Category == "Spore_Dormancy") %>%
+  group_by(MAG_id) %>% summarise(n_spor_markers = sum(present), .groups = "drop")
+spor_tab <- bact %>% filter(phylum == "Bacillota") %>% left_join(spor, by = "MAG_id") %>%
+  transmute(MAG_id, site, air_group, class = tax(gtdb_classification, "c"),
+            family = tax(gtdb_classification, "f"), genus = tax(gtdb_classification, "g"),
+            n_spor_markers)
+spor_sum <- spor_tab %>% group_by(air_group) %>%
+  summarise(n_MAGs = n(), n_with_marker = sum(n_spor_markers > 0),
+            n_Bacilli = sum(class %in% "Bacilli"),
+            n_Bacilli_with_marker = sum(class %in% "Bacilli" & n_spor_markers > 0),
+            .groups = "drop")
+cat("\n=== 13.4b Sporulation markers among Bacillota MAGs ===\n"); print(as.data.frame(spor_sum))
+fwrite(spor_tab, out("Robust_sporulation_in_Bacillota.tsv"), sep = "\t")
+fwrite(spor_sum, out("Robust_sporulation_in_Bacillota_summary.tsv"), sep = "\t")
 
 ## ---- 13.5 Alternative definitions of air association ------------------------
 ## (a) coverage normalised to reads that mapped to the MAG set (removes the
