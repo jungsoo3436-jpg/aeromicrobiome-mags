@@ -2,8 +2,8 @@
 
 Code and derived data for:
 
-**Park J, Fowler SJ.** Bacteria enriched in near-surface air share lineage and
-origin and carry no more survival trait genes than their relatives.
+**Park J, Fowler SJ.** Bacterial enrichment in near-surface air follows lineage and origin,
+with no consistent excess of survival trait genes.
 *(manuscript in preparation)*
 
 This repository reproduces every figure, table and statistic in the paper from the
