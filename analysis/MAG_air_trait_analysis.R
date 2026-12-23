@@ -1,6 +1,6 @@
 ## ============================================================================
 ## Air association of metagenome-assembled genomes (MAGs): source or survival?
-## Park and Fowler, analysis script for the ISME Journal manuscript
+## Park and Fowler, analysis script for the manuscript
 ## ----------------------------------------------------------------------------
 ## One script reproduces every number, figure and table in the paper from the
 ## input files listed in SECTION 0.
@@ -25,11 +25,11 @@
 ##   FigS3_cutoff_sensitivity                         Supplementary Figure S3
 ##   FigS4_population_genomics                        Supplementary Figure S4
 ##   RQ3_closest_reference_habitat.tsv                Supplementary Table S1
-##   SuppTable_marker_KO_verification.tsv             Supplementary Table S2
-##   SuppTable_read_recruitment_and_composition.tsv   Table 1 values
-##   Robust_alternative_ratios_summary.tsv            Supplementary Table S4
-##   SuppTable_air_enriched_MAGs.tsv                  Supplementary Table S5
-##   Robust_category_models.tsv                       Supplementary Table S6
+##   SuppTable_marker_KO_verification.tsv             Supplementary Table S3
+##   SuppTable_read_recruitment_and_composition.tsv   Table 1, Supp. Table S4
+##   Robust_alternative_ratios_summary.tsv            Supplementary Table S5
+##   SuppTable_air_enriched_MAGs.tsv                  Supplementary Table S6
+##   Robust_category_models.tsv                       Supplementary Table S7
 ##   Robust_*.tsv                                     robustness checks (Section 13)
 ##   00_QC_*, *.tsv                                   QC checks and every statistic
 ##                                                    behind every figure
@@ -411,7 +411,7 @@ if (length(e_df) >= 3 && length(d_df) > length(e_df)) {
 
 
 ## ============================================================================
-## SECTION 7. CURATED MARKER GENE MAP  (47 KOs, 10 categories; Supplementary Table S2)
+## SECTION 7. CURATED MARKER GENE MAP  (47 KOs, 10 categories; Supplementary Table S3)
 ## ============================================================================
 ko_trait_map <- tribble(
   ~Trait_Category, ~Gene, ~KO,
