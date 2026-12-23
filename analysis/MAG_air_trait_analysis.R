@@ -56,6 +56,8 @@ BASE <- Sys.getenv("AERO_BASE", ".")
 F_COV   <- "data/site_derep_all894_mean_cov.REBUILT.tsv"           # corrected coverage
 F_META  <- "data/site_coassemble_HQ_MQ_checkm_gtdb.v2_summery.csv" # CheckM + GTDB-Tk, 894 bins
 F_KO    <- "data/eggnog_allMAGs.KO_long.tsv"                       # MAG_id <tab> KO
+F_RUMEN_READS <- "hpc/rumen_comparison/rumen_read_mapping_summary.tsv"  # Dairy Farm reads mapped to 4,941 rumen genomes
+F_RUMEN_MAGS  <- "hpc/rumen_comparison/mags_rumen_best95.tsv"            # Dairy Farm MAGs with a rumen genome at ANI >= 95%
 F_READS <- "data/read_counts_per_sample.tsv"  # samtools flagstat on the CoverM BAMs:
                                               # sample, primary, primary_mapped
 
@@ -1724,13 +1726,21 @@ save_fig(tag_panels(p2a + p2b + plot_layout(widths = c(1, 1.15))), "Fig2_phylum_
 
 ## ---- Figure 3: tree of the bacterial MAGs and habitat of the closest reference
 if (exists("tr") && exists("ring_col")) {
-  F3_H <- 146; F3_TREE_W <- 116; F3_KEY_H <- 78    # mm: figure height, tree width, key panel height
+  F3_H <- 146; F3_TREE_W <- 116; F3_KEY_H <- 78    # mm: height of (A) and (B), tree width, key panel height
+  F3_BOT <- if (file.exists(F_RUMEN_READS) && file.exists(F_RUMEN_MAGS)) 42 else 0   # mm: height of (C) and (D)
   KEY_PT <- FIG_PT + 1                             # text size in the keys and panel (B)
   draw_fig3 <- function() {
     cx <- function(pt) pt / FIG_PT                       # text size in points -> cex
     ## tree on the left over the full height; keys top right; (B) bottom right
-    layout(matrix(c(1, 2, 1, 3), nrow = 2, byrow = TRUE), widths = c(F3_TREE_W, FIG_W * 25.4 - F3_TREE_W),
-           heights = c(F3_KEY_H, F3_H - F3_KEY_H))
+    ## (C) and (D), the comparison with cattle rumen genomes, form a third row
+    if (F3_BOT > 0) {
+      layout(matrix(c(1, 2, 1, 3, 4, 5), nrow = 3, byrow = TRUE), widths = c(F3_TREE_W, FIG_W * 25.4 - F3_TREE_W),
+             heights = c(F3_KEY_H, F3_H - F3_KEY_H, F3_BOT))
+      par(cex = 0.83)                                      # keep the text size of the two-row layout
+    } else {
+      layout(matrix(c(1, 2, 1, 3), nrow = 2, byrow = TRUE), widths = c(F3_TREE_W, FIG_W * 25.4 - F3_TREE_W),
+             heights = c(F3_KEY_H, F3_H - F3_KEY_H))
+    }
     ## (A) tree
     par(mar = c(0, 0, 0, 0), family = FIG_FONT, xpd = NA)
     R <- max(node.depth.edgelength(tr))
@@ -1824,8 +1834,35 @@ if (exists("tr") && exists("ring_col")) {
       }
       text(fx(0.012), fy(0.975), "(B)", adj = c(0, 1), cex = cx(FIG_PT + 2), font = 2)
     }
+    ## (C) Dairy Farm reads matching cattle rumen genomes; (D) Dairy Farm MAGs of a rumen species
+    if (F3_BOT > 0) {
+      fx <- function(v) grconvertX(v, "nfc", "user"); fy <- function(v) grconvertY(v, "nfc", "user")
+      hbar <- function(v, labs, cols, xmax, xlab, vlab) {
+        bx <- barplot(rev(v), horiz = TRUE, col = rev(cols), border = NA, names.arg = rep("", length(v)),
+                      xlim = c(0, xmax), xaxs = "i", cex.axis = cx(KEY_PT), space = 0.35, lwd = 0.7)
+        text(-xmax * 0.025, bx, rev(labs), adj = c(1, 0.5), cex = cx(KEY_PT))
+        text(rev(v) + xmax * 0.02, bx, rev(vlab), adj = c(0, 0.5), cex = cx(KEY_PT))
+        mtext(xlab, side = 1, line = 1.7, cex = cx(KEY_PT) * 0.83)
+      }
+      rr <- fread(F_RUMEN_READS)
+      rr <- rr[match(c("A_DF1", "S_DF1", "S_DF2", "AC_DF2"), rr$sample), ]
+      r_pct <- 100 * rr$reads_id95_len90 / rr$total_reads
+      par(mar = c(2.9, 9, 2.2, 17), las = 1, mgp = c(2.0, 0.45, 0), tcl = -0.25, family = FIG_FONT, xpd = NA, lwd = 0.7)
+      hbar(r_pct, c("Aerosol", "Soil 1", "Soil 2", "Field control"), c(COL_ENR, rep("grey55", 3)), 8,
+           "Reads matching rumen genomes (%)", sprintf("%.2f", r_pct))
+      text(fx(0.012), fy(0.98), "(C)", adj = c(0, 1), cex = cx(FIG_PT + 2), font = 2)
+      rm_ids <- fread(F_RUMEN_MAGS)$MAG
+      gD <- c("Air-enriched", "Intermediate", "Air-depleted")
+      dfm <- bact %>% filter(site == "DF")
+      nD <- sapply(gD, function(g) sum(dfm$air_group == g))
+      kD <- sapply(gD, function(g) sum(dfm$air_group == g & dfm$MAG_id %in% rm_ids))
+      par(mar = c(2.9, 10.2, 2.2, 2.2), las = 1, mgp = c(2.0, 0.45, 0), tcl = -0.25, family = FIG_FONT, xpd = NA, lwd = 0.7)
+      hbar(100 * kD / nD, sprintf("%s (n = %d)", gD, nD), GRP_COLS[gD], 40,
+           "MAGs of a rumen species (%)", as.character(kD))
+      text(fx(0.012), fy(0.98), "(D)", adj = c(0, 1), cex = cx(FIG_PT + 2), font = 2)
+    }
   }
-  f3_h <- F3_H / 25.4
+  f3_h <- (F3_H + F3_BOT) / 25.4
   open_pdf(out("Fig3_lineage_and_reference_habitat.pdf"), FIG_W, f3_h); draw_fig3(); dev.off()
   open_png(out("Fig3_lineage_and_reference_habitat.png"), FIG_W, f3_h); draw_fig3(); dev.off()
 }

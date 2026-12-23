@@ -17,13 +17,13 @@ recorded in the KneadData run logs (August 2025).
 
 MEGAHIT 1.2.9. For each site, the quality-filtered reads of the aerosol metagenome
 and its two paired source metagenomes were co-assembled together, with k-mer sizes
-from 21 to 121 and a minimum contig length of 1,500 bp.
+from 21 to 121.
 
 ## 3. Mapping and binning
 
 Reads from each sample were mapped back to the co-assembly of their own site with
 Bowtie2 2.5.4. Contigs of at least 1,500 bp were binned with MetaBAT 2 v2.17 using
-default parameters.
+otherwise default parameters.
 
 ## 4. Genome quality and dereplication
 
