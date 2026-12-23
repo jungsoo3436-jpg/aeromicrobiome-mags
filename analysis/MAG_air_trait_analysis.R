@@ -163,7 +163,7 @@ AIR_COLS  <- grep("^A_", SAMPLES, value = TRUE)
 SOIL_COLS <- grep("^S_", SAMPLES, value = TRUE)
 WAT_COLS  <- grep("^W_", SAMPLES, value = TRUE)
 
-## Metadata: CheckM2 quality and GTDB-Tk taxonomy for all 894 bins; keep the
+## Metadata: CheckM quality and GTDB-Tk taxonomy for all 894 bins; keep the
 ## 532 dereplicated genomes present in the coverage table.
 meta <- fread(F_META, na.strings = c("N/A", "NA", "")) %>%
   transmute(MAG_id = as.character(MAG_id),
@@ -1279,6 +1279,7 @@ fwrite(nov_bar, out("FigS2_genome_novelty_classes.tsv"), sep = "\t")
 ##        table of the air-enriched MAGs
 ##   13.4 MAGs carrying the glutamate decarboxylase system
 ##   13.4b Sporulation markers among Bacillota MAGs
+##   13.4c Dairy Farm MAGs of a cattle rumen species, by class
 ##   13.5 Alternative definitions of air association (mapped-read
 ##        normalisation, site-centred ratio, detection filter)
 ##   13.6 Detectable effect restated for genes that are not near-universal
@@ -1409,6 +1410,24 @@ spor_sum <- spor_tab %>% group_by(air_group) %>%
 cat("\n=== 13.4b Sporulation markers among Bacillota MAGs ===\n"); print(as.data.frame(spor_sum))
 fwrite(spor_tab, out("Robust_sporulation_in_Bacillota.tsv"), sep = "\t")
 fwrite(spor_sum, out("Robust_sporulation_in_Bacillota_summary.tsv"), sep = "\t")
+
+## ---- 13.4c Dairy Farm MAGs of a cattle rumen species, by air association class ----
+## A MAG belongs to a rumen species when it has ANI >= 95% to one of the 4,941
+## rumen genomes (hpc/rumen_comparison). Fisher's exact test compares air-enriched
+## with air-depleted Dairy Farm MAGs.
+if (file.exists(F_RUMEN_MAGS)) {
+  rumen_ids <- fread(F_RUMEN_MAGS)$MAG
+  rum <- bact %>% filter(site == "DF") %>% mutate(rumen_species = MAG_id %in% rumen_ids)
+  rum_tab <- rum %>% group_by(air_group) %>%
+    summarise(n_MAGs = n(), n_rumen_species = sum(rumen_species), .groups = "drop")
+  rum_ed <- rum %>% filter(air_group != "Intermediate")
+  rum_ft <- fisher.test(table(factor(rum_ed$air_group == "Air-enriched", levels = c(FALSE, TRUE)),
+                              factor(rum_ed$rumen_species, levels = c(FALSE, TRUE))))
+  rum_tab$fisher_p_enriched_vs_depleted <- rum_ft$p.value
+  cat("\n=== 13.4c Dairy Farm MAGs of a rumen species, by air association class ===\n")
+  print(as.data.frame(rum_tab))
+  fwrite(rum_tab, out("Robust_rumen_species_by_class.tsv"), sep = "\t")
+}
 
 ## ---- 13.5 Alternative definitions of air association ------------------------
 ## (a) coverage normalised to reads that mapped to the MAG set (removes the

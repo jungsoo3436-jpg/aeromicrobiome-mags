@@ -1,0 +1,4 @@
+air_group	n_MAGs	n_rumen_species	fisher_p_enriched_vs_depleted
+Air-depleted	122	0	5.58402634066831e-07
+Air-enriched	35	9	5.58402634066831e-07
+Intermediate	73	0	5.58402634066831e-07
