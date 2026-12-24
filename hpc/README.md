@@ -91,4 +91,4 @@ Scripts are in `rumen_comparison/`.
    least 95%.
 
 Outputs used in the paper: `rumen_read_mapping_summary.tsv` and
-`mags_rumen_best95.tsv` (Supplementary Table S7).
+`mags_rumen_best95.tsv` (Supplementary Tables S4 and S6).

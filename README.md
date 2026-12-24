@@ -2,8 +2,7 @@
 
 Code and derived data for:
 
-**Park J, Fowler SJ.** Bacterial enrichment in near-surface air follows lineage and origin,
-with no consistent excess of survival trait genes.
+**Park J, Fowler SJ.** Genome-resolved metagenomics links bacterial enrichment in near-surface air to lineage and source rather than survival traits.
 *(manuscript in preparation)*
 
 This repository reproduces every figure, table and statistic in the paper from the

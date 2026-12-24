@@ -23,9 +23,10 @@
 ##   FigS1_field_controls                             Supplementary Figure S1
 ##   FigS2_genome_novelty                             Supplementary Figure S2
 ##   FigS3_cutoff_sensitivity                         Supplementary Figure S3
-##   FigS4_population_genomics                        Supplementary Figure S4
+##   FigS4_population_genomics                        not in the paper (values reported in the Results)
 ##   RQ3_closest_reference_habitat.tsv                Supplementary Table S1
 ##   SuppTable_marker_KO_verification.tsv             Supplementary Table S2
+##   Robust_sporulation_in_Bacillota_summary.tsv      not in the paper (counts reported in the Results)
 ##   SuppTable_read_recruitment_and_composition.tsv   Table 1, Supp. Table S4
 ##   Robust_alternative_ratios_summary.tsv            Supplementary Table S5
 ##   SuppTable_air_enriched_MAGs.tsv                  Supplementary Table S6
@@ -1054,7 +1055,7 @@ if (file.exists(F_CMP)) {
   fwrite(popani,     out("RQ4_popANI_per_genome.tsv"), sep = "\t")
 }
 
-## ---- Supplementary Figure S4 ---------------------------------------------------------------
+## ---- Population genomics figure -------------------------------------------------------------
 ## Both panels are paired, one point per genome, compared against the 1:1 line:
 ##   left  : nucleotide diversity in air vs soil (strictest depth match)
 ##   right : divergence between air and soil populations vs between the two
@@ -1080,7 +1081,7 @@ if (!is.null(nd_raw) || !is.null(popani)) {
     pd <- add_grp(popani) %>%
       mutate(div_air = (1 - air_soil) * 1e4, div_soil = (1 - soil_soil) * 1e4)
   }
-  ## Supplementary Figure S4 is drawn in SECTION 14.
+  ## The population genomics figure is drawn in SECTION 14.
 }
 
 
@@ -2002,7 +2003,7 @@ p_fs3 <- ggplot(fs2 %>% mutate(sig = factor(sig, levels = c(TRUE, FALSE))), aes(
         strip.text = element_text(size = FIG_PT, face = "bold", lineheight = 0.95))
 save_fig(p_fs3, "FigS3_cutoff_sensitivity", height_mm = 100)
 
-## ---- Supplementary Figure S4: population genomics at Dairy Farm -------------
+## ---- Population genomics at Dairy Farm (figure not in the paper) -------------
 if (exists("use") && exists("pd")) {
   s4_pt <- function() geom_point(shape = 21, size = 2, alpha = 0.85, colour = "black", stroke = 0.25, show.legend = TRUE)
   lim <- range(c(use$soil, use$air)) * c(0.9, 1.05)
